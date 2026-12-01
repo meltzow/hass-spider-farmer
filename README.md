@@ -8,6 +8,9 @@ Spider Farmer cloud – the same REST API and MQTT broker the official app uses.
 
 *Not affiliated with or endorsed by Spider Farmer.*
 
+This development fork adds to upstream 0.1.0. See [CHANGELOG.md](CHANGELOG.md)
+for the improvements, validation and current limits.
+
 ## Features
 
 | Entity | What |
