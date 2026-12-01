@@ -22,7 +22,7 @@ async def async_setup_entry(
     async_add_entities(
         SpiderFarmerScheduleTime(coordinator, serial, field)
         for serial, state in coordinator.mqtt.states.items()
-        if light_schedule(state)
+        if "light" in (state.dev or {})
         for field in ("startTime", "endTime")
     )
 

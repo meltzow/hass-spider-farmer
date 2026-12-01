@@ -69,9 +69,9 @@ code, including the embedded protocol library; it does not measure scripts,
 test code, or physical hardware behavior. Passing coverage is not proof of
 app feature parity. No minimum coverage threshold is enforced yet.
 
-Measured on 2026-12-01 with the pinned test environment: 71 tests passed,
-1,040/1,129 statements covered (92.1%), and 133/188 branches covered (70.7%).
-Coverage.py's combined line/branch score is 89.1%. The outlet-name parser,
+Measured on 2026-12-01 with the pinned test environment: 82 tests passed,
+1,089/1,176 statements covered (92.6%), and 149/204 branches covered (73.0%).
+Coverage.py's combined line/branch score is 89.7%. The outlet-name parser,
 text entities and refresh button each reach 100%; alias-related failure paths
 in the shared coordinator remain partly uncovered. Other gaps include MQTT
 reconnects, timeouts and some actuator/error paths. The four command-runner tests
@@ -109,10 +109,14 @@ alone does not translate these generated backend entity names per viewer.
 
 `Time window` controls lighting hours; the existing entities edit the first
 `timePeriod` entry (on/off times, target brightness, sunrise/sunset duration).
-They are created only if that entry exists in the controller's configuration
-when the integration loads. If no period is returned, the integration currently
-cannot create one through its UI. After creating a period in the official app,
-reload the integration to discover the corresponding controls.
+They are present for a reported light, with unknown values until a window exists.
+Use the **Set daily light window** action to create the first window with all
+three values at once, as described in the main README. Individual controls show
+a clear initialization error if no window has been created; they do not silently
+ignore edits. Both the basic action and subsequent edits use a fresh configuration
+read, preserving unrelated app settings. The basic action rejects multiple
+periods and active planting plans. Its real-device schedule-write acceptance is
+still pending; automated tests exercise simulated devices only.
 
 `PPFD` is photosynthetic photon flux density in µmol/m²/s, not lighting hours.
 The integration exposes the PPFD mode selector but not a full editor for PPFD

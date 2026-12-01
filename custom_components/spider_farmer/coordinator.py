@@ -5,6 +5,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from collections.abc import Callable
+from datetime import time as clock_time
 from datetime import timedelta
 from typing import Any
 
@@ -37,7 +39,7 @@ from .sfcloud import (
     SpiderFarmerError,
     SpiderFarmerMqtt,
 )
-from .sfcloud.mqtt import GET_CONFIG_FILE, GET_DEV_STA, GET_SYS_STA
+from .sfcloud.mqtt import GET_CONFIG_FILE, GET_DEV_STA, GET_SYS_STA, config_at
 from .sfcloud.outlet_names import outlet_device_type, parse_outlet_names
 
 _LOGGER = logging.getLogger(__name__)
@@ -76,6 +78,7 @@ class SpiderFarmerCoordinator(DataUpdateCoordinator[dict[str, DeviceState]]):
             if isinstance(names, dict)
         }
         self._names_lock = asyncio.Lock()
+        self._command_locks = {serial: asyncio.Lock() for serial in self.devices}
         self.mqtt = SpiderFarmerMqtt(
             entry.data[CONF_MQTT_USERNAME],
             entry.data[CONF_MQTT_PASSWORD],
@@ -139,22 +142,88 @@ class SpiderFarmerCoordinator(DataUpdateCoordinator[dict[str, DeviceState]]):
         return self.mqtt.states
 
     async def async_set_config(
-        self, serial: str, key_path: list[str], patch: dict[str, Any]
+        self,
+        serial: str,
+        key_path: list[str],
+        patch: dict[str, Any] | Callable[[dict[str, Any]], dict[str, Any]],
     ) -> None:
         """Send a config change; the device confirms by pushing its new state.
 
         The full sub-config is sent, so it is re-read first – otherwise changes
         made in the app since our last read would be overwritten.
         """
-        try:
-            await self.mqtt.query(serial, GET_CONFIG_FILE, timeout=COMMAND_TIMEOUT_SECONDS)
-            await self.mqtt.set_config(serial, key_path, patch)
-        except (CannotConnect, TimeoutError) as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN, translation_key="command_failed"
-            ) from err
+        async with self._command_locks[serial]:
+            try:
+                reply = await self.mqtt.query(
+                    serial, GET_CONFIG_FILE, timeout=COMMAND_TIMEOUT_SECONDS
+                )
+                if callable(patch):
+                    # The basic schedule must be built from THIS successful read,
+                    # not a cached plan that may have changed in the app.
+                    data = reply.get("data")
+                    if reply.get("code") != 200 or not isinstance(data, dict):
+                        raise CannotConnect("Configuration read was not confirmed")
+                    current = config_at(data, key_path)
+                    if not current:
+                        raise CannotConnect("Light configuration is missing")
+                    changes = patch(current)
+                else:
+                    changes = patch
+                await self.mqtt.set_config(serial, key_path, changes)
+            except (CannotConnect, TimeoutError) as err:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="command_failed"
+                ) from err
         # Reflect the change right away; the device's push follows within seconds.
         self.async_update_listeners()
+
+    async def async_set_daily_light_schedule(
+        self, serial: str, start: clock_time, end: clock_time, brightness: int
+    ) -> None:
+        """Basic PS5 mode: one daily period, with no silent complex-plan replacement."""
+        if self.devices[serial].product_type != "SF-GGS-PS5":
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="daily_schedule_unsupported"
+            )
+        start_seconds = start.hour * 3600 + start.minute * 60 + start.second
+        end_seconds = end.hour * 3600 + end.minute * 60 + end.second
+        if (
+            start.tzinfo is not None
+            or end.tzinfo is not None
+            or start_seconds == end_seconds
+            or not 1 <= brightness <= 100
+        ):
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="daily_schedule_invalid"
+            )
+
+        def build(current: dict[str, Any]) -> dict[str, Any]:
+            periods = current.get("timePeriod", [])
+            if (
+                not isinstance(periods, list)
+                or len(periods) > 1
+                or (periods and not isinstance(periods[0], dict))
+            ):
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="daily_schedule_complex"
+                )
+            # Do not silently override an active planting/stage plan.
+            plan = config_at(self.mqtt.states[serial].config, ["plan"])
+            if plan.get("enabled"):
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="daily_schedule_complex"
+                )
+            period = {"fadeTime": 0, **(periods[0] if periods else {})}
+            period.update(
+                enabled=1,
+                weekmask=127,
+                startTime=start_seconds,
+                endTime=end_seconds,
+                brightness=brightness,
+            )
+            return {"timePeriod": [period], "modeType": 1, "lastAutoModeType": 1}
+
+        await self.async_set_config(serial, ["device", "light"], build)
 
     def is_online(self, serial: str) -> bool:
         last = self._last_seen.get(serial)

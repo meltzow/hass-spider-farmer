@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import time
 from typing import Any
 
 from homeassistant.components.light import ATTR_BRIGHTNESS, ColorMode, LightEntity
@@ -74,3 +75,11 @@ class SpiderFarmerLight(SpiderFarmerEntity, LightEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self.async_set_config(["device", "light"], {"modeType": MODE_MANUAL, "mOnOff": 0})
+
+    async def async_set_daily_light_schedule(
+        self, start_time: time, end_time: time, brightness: int
+    ) -> None:
+        """Set and activate one daily window, including on an unconfigured light."""
+        await self.coordinator.async_set_daily_light_schedule(
+            self._serial, start_time, end_time, brightness
+        )

@@ -22,7 +22,7 @@ async def async_setup_entry(
         dev = state.dev or {}
         if "fan" in dev:
             entities.append(SpiderFarmerOscillation(coordinator, serial))
-        if "light" in dev and light_schedule(state):
+        if "light" in dev:
             entities.append(SpiderFarmerScheduleBrightness(coordinator, serial))
             entities.append(SpiderFarmerScheduleFade(coordinator, serial))
     async_add_entities(entities)

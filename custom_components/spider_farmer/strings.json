@@ -136,7 +136,22 @@
       }
     }
   },
+  "services": {
+    "set_daily_light_schedule": {
+      "name": "Set daily light window",
+      "description": "Set and activate one daily PS5 light window. May change the light immediately. End before start spans midnight. Multiple periods and active planting plans are rejected.",
+      "fields": {
+        "start_time": {"name": "Start time", "description": "Time on the controller's local clock."},
+        "end_time": {"name": "End time", "description": "Must differ from the start time."},
+        "brightness": {"name": "Brightness", "description": "Light output during the window, from 1 to 100 percent."}
+      }
+    }
+  },
   "exceptions": {
+    "daily_schedule_unsupported": {"message": "The basic daily window supports SF-GGS-PS5 only."},
+    "daily_schedule_invalid": {"message": "Choose different start/end times on the controller's local clock and brightness from 1 to 100 percent."},
+    "daily_schedule_complex": {"message": "This controller has a complex or invalid light schedule or an active planting plan. Edit it in the Spider Farmer app first."},
+    "daily_schedule_missing": {"message": "Create a window first using the Set daily light window action, with start time, end time and brightness."},
     "command_failed": {
       "message": "Could not send the command to the Spider Farmer controller. Check that it is online."
     },

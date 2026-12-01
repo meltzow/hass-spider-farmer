@@ -9,6 +9,11 @@ is prepared.
 
 ### Added
 
+- A basic **Set daily light window** action for PS5: choose start time, end time
+  and brightness in HA's native action form. It can create the first daily period,
+  supports overnight windows and activates time-window mode only when executed.
+  Multiple existing periods and active planting plans are rejected. Schedule
+  controls are available without reloading after creation. See README for use.
 - Cloud outlet names for SF-GGS-PS5 outlets 1–5: read the names from the app,
   edit them through configuration text entities, and refresh explicitly.
   Writes update one outlet only and require a fresh readback. Cached names
@@ -25,6 +30,8 @@ is prepared.
 
 ### Fixed
 
+- Schedule edits build their patch from a confirmed fresh configuration read;
+  changing individual schedule fields before initialization raises a clear error.
 - Automatic-mode fan reports with `level` but no `on` no longer produce an
   unknown state when the speed is known. Zero means off, a positive speed
   means on, and an explicit `on` field takes precedence.
@@ -34,12 +41,16 @@ is prepared.
 
 ### Validation and limitations
 
-- 71 automated tests passed on 2026-12-01: 92.1% statement coverage and 70.7%
+- 82 automated tests passed on 2026-12-01: 92.6% statement coverage and 73.0%
   branch coverage for integration code. Test framework: HA 2026.10.4.
 - Alias rename/readback/restore was accepted against a real PS5 in the isolated
   HA 2026.11.1 lab on 2026-11-16. The fan-state correction was checked against
   real level-only reports in the lab on 2026-12-01. These observations do not
   establish physical actuator acceptance for every control.
+- The new daily-window action passed simulated creation/update, overnight,
+  invalid-input, fresh-read and complex-plan protection tests. It has not yet
+  been executed against the real controller; no live light plan was changed
+  while implementing it.
 - PPFD mode selection exists, but a full editor for PPFD targets/periods,
   multi-period light plans and planting stages is not implemented.
 - The prepared CI coverage-workflow change is not yet published: updating

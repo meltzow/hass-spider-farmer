@@ -78,6 +78,26 @@ by e-mail. This signs you out of the phone app once – see below.
 - This is based on reverse engineering of the app; Spider Farmer may change
   their cloud at any time.
 
+## Simple daily light window (PS5)
+
+In **Developer tools → Actions**, choose **Spider Farmer: Set daily light window**
+(`spider_farmer.set_daily_light_schedule`). Select the controller's light, then
+enter **start time**, **end time** and **brightness** (1–100%). Executing the action
+saves the window for every day and activates time-window mode. It can therefore
+change the light immediately. Times use the controller's local clock.
+
+End before start means overnight, for example 18:00–06:00. Equal times are
+rejected to avoid an ambiguous zero-/24-hour window. The action can create the
+first window even if none was returned during setup. Subsequent changes can
+use the existing Light on/off time and target-brightness controls, without
+reloading the integration. A new window has no sunrise/sunset fade; an existing
+window retains its fade and other unrelated light settings.
+
+This basic form accepts at most one existing window and no active planting plan;
+more complex plans remain in the official app. It is not a PPFD editor. The action
+is tested with simulated devices; physical acceptance of the new schedule write
+is still pending. No new schedule is activated automatically on installation.
+
 ## Support
 
 If you find this integration useful, you can support its development:

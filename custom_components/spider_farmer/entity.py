@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -69,8 +70,19 @@ class SpiderFarmerEntity(CoordinatorEntity[SpiderFarmerCoordinator]):
 
     async def async_set_light_schedule(self, **changes: Any) -> None:
         """Change fields of the light's time window, keeping any further periods."""
-        periods = [dict(p) for p in self.config("device", "light").get("timePeriod") or []]
-        if not periods:
-            return
-        periods[0].update(changes)
-        await self.async_set_config(["device", "light"], {"timePeriod": periods})
+
+        def build(current: dict[str, Any]) -> dict[str, Any]:
+            raw = current.get("timePeriod")
+            if not raw:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="daily_schedule_missing"
+                )
+            if not isinstance(raw, list) or not all(isinstance(p, dict) for p in raw):
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="daily_schedule_complex"
+                )
+            periods = [dict(p) for p in raw]
+            periods[0].update(changes)
+            return {"timePeriod": periods}
+
+        await self.coordinator.async_set_config(self._serial, ["device", "light"], build)

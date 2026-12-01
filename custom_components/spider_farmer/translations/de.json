@@ -136,7 +136,22 @@
       }
     }
   },
+  "services": {
+    "set_daily_light_schedule": {
+      "name": "Tägliches Lichtzeitfenster einstellen",
+      "description": "Ein tägliches PS5-Lichtfenster einstellen und aktivieren. Kann das Licht sofort verändern. Ende vor Start gilt über Mitternacht. Mehrere Zeitfenster und aktive Pflanzpläne werden abgelehnt.",
+      "fields": {
+        "start_time": {"name": "Startzeit", "description": "Uhrzeit nach der lokalen Uhr des Controllers."},
+        "end_time": {"name": "Endzeit", "description": "Muss von der Startzeit abweichen."},
+        "brightness": {"name": "Helligkeit", "description": "Lichtleistung im Zeitfenster von 1 bis 100 Prozent."}
+      }
+    }
+  },
   "exceptions": {
+    "daily_schedule_unsupported": {"message": "Das einfache tägliche Lichtfenster unterstützt nur SF-GGS-PS5."},
+    "daily_schedule_invalid": {"message": "Wähle unterschiedliche Start-/Endzeiten nach der lokalen Controller-Uhr und eine Helligkeit von 1 bis 100 Prozent."},
+    "daily_schedule_complex": {"message": "Der Controller hat einen komplexen oder ungültigen Lichtplan oder einen aktiven Pflanzplan. Bearbeite ihn zuerst in der Spider-Farmer-App."},
+    "daily_schedule_missing": {"message": "Lege zuerst mit der Aktion Tägliches Lichtzeitfenster einstellen ein Fenster mit Startzeit, Endzeit und Helligkeit an."},
     "command_failed": {
       "message": "Der Befehl konnte nicht an den Spider-Farmer-Controller gesendet werden. Prüfe, ob er online ist."
     },
