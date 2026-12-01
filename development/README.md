@@ -64,7 +64,7 @@ can be repeated to install the versions in `requirements-test.txt`. The pinned
 HA test framework uses HA 2026.10.4; interactive acceptance uses HA 2026.11.1 in
 Docker. Passing tests do not establish compatibility with every HA version.
 
-`tests`, `check` and `coverage` also run the four JavaScript UI model tests and a
+`tests`, `check` and `coverage` also run the two JavaScript UI model tests and a
 dashboard syntax check. Node.js 22+ must be installed separately; no npm packages
 are needed. Pytest arguments filter only Python tests. Direct `pytest` runs Python
 tests only. The coverage percentages below do not include JavaScript.

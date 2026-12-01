@@ -1,4 +1,4 @@
-import { language, text, PROFILES, compareReading, validWindow } from "./dashboard-model.mjs";
+import { language, text, validWindow } from "./dashboard-model.mjs?v=3";
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 const METRICS = ["temperature", "humidity", "vpd", "soil_temperature", "soil_moisture", "soil_ec", "ppfd", "co2"];
@@ -7,7 +7,6 @@ class SpiderFarmerDashboard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this._profile = "tomato";
     this._cards = [];
     this._page = "overview";
     this._generation = 0;
@@ -52,32 +51,24 @@ class SpiderFarmerDashboard extends HTMLElement {
       h1{font-size:28px;margin:0 0 5px}h2{font-size:19px;margin:0 0 16px}p{line-height:1.5;margin:8px 0;color:var(--secondary-text-color)}
       .columns{display:grid;grid-template-columns:1.1fr 1fr 0.8fr;gap:24px;align-items:start}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
       ha-card,.box{display:block;background:var(--ha-card-background,var(--card-background-color));border:1px solid var(--ha-card-border-color,var(--divider-color));border-radius:var(--ha-card-border-radius,12px);padding:16px}
-      .profile{margin-bottom:24px}.profile-top,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.profile-top h2{margin:0 auto 0 0}
-      select,input,button{font:inherit;color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);padding:10px 12px;min-height:44px}
+      .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+      input,button{font:inherit;color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);padding:10px 12px;min-height:44px}
       button{cursor:pointer}button.primary{background:var(--primary-color);color:var(--text-primary-color,#fff);border-color:transparent}button:disabled{opacity:.5;cursor:default}
-      button[aria-current=page]{border-color:var(--primary-color)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}
-      .metric{cursor:pointer;min-height:150px}.label{color:var(--secondary-text-color);font-size:14px}.reading{font-size:26px;font-weight:500;margin:9px 0}
-      .status{font-size:13px;line-height:1.45}.sub{font-size:13px;color:var(--secondary-text-color)}.below,.above{color:var(--warning-color,#e4a126)}
-      .within,.lowerEdge,.upperEdge{color:var(--success-color,#438f5c)}.band{height:8px;background:var(--divider-color);position:relative;margin:15px 3px 9px;border-radius:4px}
-      .range{position:absolute;left:25%;width:50%;height:100%;background:var(--success-color,#438f5c);opacity:.7}.marker{position:absolute;top:-5px;height:18px;width:3px;background:var(--primary-text-color)}
+      button[aria-current=page]{border-color:var(--primary-color)}button:focus-visible,input:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}
+      .metric{cursor:pointer;min-height:112px}.label{color:var(--secondary-text-color);font-size:14px}.reading{font-size:26px;font-weight:500;margin:9px 0}
+      .sub{font-size:13px;color:var(--secondary-text-color)}
       .stack{display:grid;gap:12px}.fans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.native{display:contents}
-      a{color:var(--primary-color)}details{margin-top:12px}summary{cursor:pointer;min-height:32px}.notice{margin-top:12px}.hidden{display:none!important}
+      .hidden{display:none!important}
       dialog{color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:16px;max-width:min(520px,calc(100vw - 32px));width:100%;padding:24px}
       dialog::backdrop{background:rgba(0,0,0,.5)}dialog header{margin-bottom:12px}dialog h2{margin:0}form{display:grid;gap:16px}label{display:grid;gap:7px}output{line-height:1.5}dialog .actions{justify-content:flex-end}
       @media(max-width:1050px){.columns{grid-template-columns:1fr 1fr}.outlets{grid-column:1/-1}.outlets .stack{grid-template-columns:repeat(3,1fr)}}
-      @media(max-width:650px){.wrap{padding:12px}.columns{grid-template-columns:1fr}.outlets{grid-column:auto}.outlets .stack{grid-template-columns:1fr 1fr}.profile-top>*{max-width:100%}.reading{font-size:23px}}
+      @media(max-width:650px){.wrap{padding:12px}.columns{grid-template-columns:1fr}.outlets{grid-column:auto}.outlets .stack{grid-template-columns:1fr 1fr}.reading{font-size:23px}}
     </style><div class="wrap">
       <header><div><h1>${esc(this._t("greenhouse"))}</h1><p>${esc(this._t("live"))}</p></div><nav class="actions">
         <button data-page="overview">${esc(this._t("overview"))}</button><button data-page="system">${esc(this._t("system"))}</button>
       </nav></header>
       <div id="overview">
-        <ha-card class="profile"><div class="profile-top"><h2>${esc(this._t("profiles"))}</h2>
-          <select id="profile" aria-label="${esc(this._t("profiles"))}">${Object.entries(PROFILES).map(([id, profile]) => `<option value="${id}" ${id === this._profile ? "selected" : ""}>${esc(this._t(profile.label))}</option>`).join("")}</select>
-          <button id="load-profile">${esc(this._t("loadProfile"))}</button></div><p>${esc(this._t("profileHint"))}</p><p id="profile-note"></p>
-          <details id="profile-source"><summary>${esc(this._t("source"))}</summary><a href="${PROFILES.tomato.source}" target="_blank" rel="noopener noreferrer">${esc(this._t("sourceName"))}</a></details>
-        </ha-card>
         <div class="columns"><section><h2>${esc(this._t("measurements"))}</h2><div class="tiles" id="metrics"></div>
-          <ha-card class="notice"><strong>${esc(this._t("water"))}</strong><p>${esc(this._t("waterNote"))}</p><p>${esc(this._t("noLight"))}</p></ha-card>
         </section><section><h2>${esc(this._t("devices"))}</h2><div class="stack"><div id="light-control"></div><div id="mode-control"></div>
           <ha-card><strong>${esc(this._t("window"))}</strong><p id="window-summary"></p><button id="edit-window">${esc(this._t("editWindow"))}</button></ha-card>
         </div><div class="fans" id="fans"></div><p class="sub">${esc(this._t("noDevice"))}</p></section>
@@ -91,7 +82,6 @@ class SpiderFarmerDashboard extends HTMLElement {
       </dialog></div>`;
     const root = this.shadowRoot;
     root.querySelectorAll("[data-page]").forEach(button => button.onclick = () => { this._page = button.dataset.page; this._showPage(); });
-    root.querySelector("#load-profile").onclick = () => { this._profile = root.querySelector("#profile").value; this._updateReadings(); };
     root.querySelector("#edit-window").onclick = () => this._openWindow();
     root.querySelector("#close-dialog").onclick = root.querySelector("#cancel-dialog").onclick = () => { this._dialogOpen = false; root.querySelector("dialog").close(); };
     root.querySelector("dialog").oncancel = () => { this._dialogOpen = false; };
@@ -147,17 +137,8 @@ class SpiderFarmerDashboard extends HTMLElement {
   }
   _updateReadings() {
     if (!this.shadowRoot.querySelector("#metrics")) return;
-    const profile = PROFILES[this._profile];
-    this.shadowRoot.querySelector("#profile-note").textContent = this._profile === "tomato" ? this._t("tomatoNote") : this._profile === "cannabis" ? this._t("emptyProfile") : this._t("profileHint");
-    this.shadowRoot.querySelector("#profile-source").hidden = !profile.source;
     this.shadowRoot.querySelector("#metrics").innerHTML = METRICS.filter(key => this._config.entities[key]).map(key => {
-      const state = this._state(key);
-      const target = profile.targets[key];
-      const result = compareReading(state?.state, state?.attributes.unit_of_measurement, target);
-      const note = result.state === "noTargets" && ["soil_moisture", "soil_ec"].includes(key) ? "calibration" : result.state;
-      const band = result.position === undefined ? "" : `<div class="band" aria-hidden="true"><span class="range"></span><span class="marker" style="left:${result.position}%"></span></div><div class="sub">${esc(this._t("target"))}: ${target.min}–${target.max} ${esc(target.unit)}</div>`;
-      const hint = key === "temperature" && result.state === "below" ? "warmer" : key === "temperature" && result.state === "above" ? "cooler" : key === "humidity" && result.state === "below" ? "moreHumidity" : key === "humidity" && result.state === "above" ? "lessHumidity" : null;
-      return `<ha-card class="metric" data-metric="${key}" role="button" tabindex="0"><div class="label">${esc(this._t(key))}</div><div class="reading">${esc(this._formatted(key))}</div><div class="status ${result.state}">${esc(this._t(note))}</div>${band}${hint ? `<p class="sub">${esc(this._t(hint))}</p>` : ""}</ha-card>`;
+      return `<ha-card class="metric" data-metric="${key}" role="button" tabindex="0"><div class="label">${esc(this._t(key))}</div><div class="reading">${esc(this._formatted(key))}</div></ha-card>`;
     }).join("");
     this.shadowRoot.querySelectorAll("[data-metric]").forEach(card => {
       card.onclick = () => this._moreInfo(card.dataset.metric);
@@ -199,4 +180,4 @@ class SpiderFarmerDashboard extends HTMLElement {
 
 if (!customElements.get("spider-farmer-dashboard")) customElements.define("spider-farmer-dashboard", SpiderFarmerDashboard);
 window.customCards = window.customCards || [];
-window.customCards.push({ type: "spider-farmer-dashboard", name: "Spider Farmer", description: "Localized controller dashboard and comparison-profile preview" });
+window.customCards.push({ type: "spider-farmer-dashboard", name: "Spider Farmer", description: "Localized controller dashboard" });

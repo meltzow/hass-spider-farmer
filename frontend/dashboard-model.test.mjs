@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { STRINGS, PROFILES, language, text, compareReading, validWindow } from "./dashboard-model.mjs";
+import { STRINGS, language, text, validWindow } from "./dashboard-model.mjs";
 
 test("both UI languages contain every non-empty key", () => {
   assert.deepEqual(Object.keys(STRINGS.de).sort(), Object.keys(STRINGS.en).sort());
@@ -11,24 +11,6 @@ test("both UI languages contain every non-empty key", () => {
   assert.equal(text("de", "measurements"), "Messwerte");
   assert.equal(text("en", "start"), "Start time");
   assert.equal(text("de", "start"), "Startzeit");
-});
-
-test("reference comparison distinguishes below, edge, inside and above", () => {
-  const range = PROFILES.tomato.targets.temperature;
-  assert.equal(compareReading("20", "°C", range).state, "below");
-  assert.equal(compareReading("21", "°C", range).state, "lowerEdge");
-  assert.equal(compareReading("24", "°C", range).state, "within");
-  assert.equal(compareReading("26.5", "°C", range).state, "upperEdge");
-  assert.equal(compareReading("28", "°C", range).state, "above");
-  assert.equal(compareReading("20", "°C", range).distance, 1);
-});
-
-test("unknown, unavailable, missing units and missing targets do not imply healthy", () => {
-  for (const raw of [null, undefined, "", "unknown", "unavailable", "bad"]) assert.equal(compareReading(raw, "°C", PROFILES.tomato.targets.temperature).state, "unavailable");
-  assert.equal(compareReading("75", "°F", PROFILES.tomato.targets.temperature).state, "noTargets");
-  assert.equal(compareReading("26", "%", null).state, "noTargets");
-  assert.deepEqual(PROFILES.cannabis.targets, {});
-  assert.equal(PROFILES.tomato.targets.soil_moisture, undefined);
 });
 
 test("window validation accepts overnight and rejects ambiguous or invalid inputs", () => {
