@@ -9,6 +9,14 @@ is prepared.
 
 ### Added
 
+- An optional lab dashboard prototype with English/German frontend labels,
+  grouped measurements, digital devices and outlets, and a localized daily-window
+  dialog. Its labels follow the current viewer's HA profile language; user outlet
+  aliases remain unchanged. This is separate from backend entity naming.
+- A comparison-only plant-profile concept: a sourced tomato daytime example,
+  reference bands and below/inside/edge/above indicators. Profiles do not operate
+  devices. The Cannabis entry is an empty placeholder; soil, water and light
+  targets are not inferred. Four UI model tests run through `./do tests` too.
 - A basic **Set daily light window** action for PS5: choose start time, end time
   and brightness in HA's native action form. It can create the first daily period,
   supports overnight windows and activates time-window mode only when executed.
@@ -49,6 +57,12 @@ is prepared.
 
 ### Validation and limitations
 
+- The dashboard and light-window dialog were checked in English and German in
+  the isolated lab. No controller write was performed. The frontend is a manual
+  lab installation, not a bundled HACS dashboard or a complete profile manager.
+- Python coverage figures below exclude JavaScript. The four UI tests cover
+  dictionary completeness, comparison boundaries, missing readings/targets and
+  form validation; they do not prove browser rendering or real-device writes.
 - 88 automated tests passed on 2026-12-01: 92.9% statement coverage and 75.5%
   branch coverage for integration code. Test framework: HA 2026.10.4.
 - Alias rename/readback/restore was accepted against a real PS5 in the isolated

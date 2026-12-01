@@ -17,8 +17,9 @@ Usage: ./do <command> [arguments]
   logs        Follow lab logs (Ctrl+C exits logs only)
   status      Show lab container status
   debug       Observe redacted MQTT actuator status for 30s (read-only)
-  tests       Run library AND Home Assistant tests; forward pytest arguments
-  coverage    Run all tests with branch coverage; write HTML/XML/JSON reports
+  tests       Run UI, library AND Home Assistant tests; forward pytest arguments
+  ui-tests    Run UI model and translation tests (Node.js 22+)
+  coverage    Run UI tests, then Python branch coverage; write HTML/XML/JSON
   lint        Check Python lint and formatting
   format      Format Python files (edits files)
   check       Run lint, formatting checks and all tests
@@ -46,6 +47,15 @@ compose() {
 lint() {
     "$TASK_PYTHON" -m ruff check .
     "$TASK_PYTHON" -m ruff format --check .
+}
+
+ui_tests() {
+    if ! command -v node >/dev/null 2>&1 || ! node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)'; then
+        echo 'UI tests require Node.js 22 or newer.' >&2
+        exit 1
+    fi
+    node --check frontend/spider-farmer-dashboard.mjs
+    node frontend/dashboard-model.test.mjs
 }
 
 command="${1:-help}"
@@ -79,10 +89,13 @@ case "$command" in
         ;;
     tests)
         require_env
+        ui_tests
         exec "$TASK_PYTHON" -m pytest "$@"
         ;;
+    ui-tests) ui_tests ;;
     coverage)
         require_env
+        ui_tests
         exec "$TASK_PYTHON" -m pytest --cov --cov-report=term-missing \
             --cov-report=html --cov-report=xml --cov-report=json "$@"
         ;;
@@ -97,6 +110,7 @@ case "$command" in
     check)
         require_env
         lint
+        ui_tests
         exec "$TASK_PYTHON" -m pytest "$@"
         ;;
     *) echo "Unknown command: $command" >&2; help >&2; exit 2 ;;

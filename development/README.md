@@ -51,6 +51,7 @@ running lab is needed. From the repository root:
 ```sh
 ./do setup                  # once: Python 3.14 + venv/pip required, downloads tools
 ./do tests                  # library AND HA tests (also the default for pytest)
+./do ui-tests               # UI model/translation tests only; Node.js 22+ required
 ./do tests -k outlet        # filter tests
 ./do tests tests_ha/test_outlet_names.py
 ./do coverage               # all tests, line + branch coverage
@@ -62,6 +63,11 @@ Commands use the project's `.venv`; activating it is optional. `./do setup`
 can be repeated to install the versions in `requirements-test.txt`. The pinned
 HA test framework uses HA 2026.10.4; interactive acceptance uses HA 2026.11.1 in
 Docker. Passing tests do not establish compatibility with every HA version.
+
+`tests`, `check` and `coverage` also run the four JavaScript UI model tests and a
+dashboard syntax check. Node.js 22+ must be installed separately; no npm packages
+are needed. Pytest arguments filter only Python tests. Direct `pytest` runs Python
+tests only. The coverage percentages below do not include JavaScript.
 
 Coverage prints missing lines and branches and writes `htmlcov/index.html`,
 `coverage.xml` and `coverage.json` (all ignored by Git). It measures integration
