@@ -112,11 +112,33 @@
       "light_off_time": {
         "name": "Light off"
       }
+    },
+    "text": {
+      "outlet_name": {
+        "name": "Outlet {number} name"
+      }
+    },
+    "button": {
+      "refresh_outlet_names": {
+        "name": "Refresh outlet names"
+      }
     }
   },
   "exceptions": {
     "command_failed": {
       "message": "Could not send the command to the Spider Farmer controller. Check that it is online."
+    },
+    "names_auth_required": {
+      "message": "Sign in again to access outlet names. Existing device controls keep working."
+    },
+    "names_failed": {
+      "message": "Could not read or write cloud outlet names. Check the connection and refresh the names."
+    },
+    "name_invalid": {
+      "message": "Enter a non-blank outlet name."
+    },
+    "name_unconfirmed": {
+      "message": "The cloud did not confirm the requested name. Refresh the names before retrying."
     }
   }
 }

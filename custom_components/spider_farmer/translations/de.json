@@ -112,11 +112,33 @@
       "light_off_time": {
         "name": "Licht aus"
       }
+    },
+    "text": {
+      "outlet_name": {
+        "name": "Steckdose {number} Name"
+      }
+    },
+    "button": {
+      "refresh_outlet_names": {
+        "name": "Steckdosennamen aktualisieren"
+      }
     }
   },
   "exceptions": {
     "command_failed": {
       "message": "Der Befehl konnte nicht an den Spider-Farmer-Controller gesendet werden. Prüfe, ob er online ist."
+    },
+    "names_auth_required": {
+      "message": "Melde dich für die Steckdosennamen erneut an. Die bestehende Gerätesteuerung läuft weiter."
+    },
+    "names_failed": {
+      "message": "Die Steckdosennamen konnten nicht gelesen oder geschrieben werden. Prüfe die Verbindung und aktualisiere die Namen."
+    },
+    "name_invalid": {
+      "message": "Gib einen nicht leeren Steckdosennamen ein."
+    },
+    "name_unconfirmed": {
+      "message": "Die Cloud hat den gewünschten Namen nicht bestätigt. Aktualisiere die Namen vor einem weiteren Versuch."
     }
   }
 }

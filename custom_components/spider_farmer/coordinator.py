@@ -11,6 +11,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import (
@@ -18,6 +19,8 @@ from .const import (
     CONF_DEVICES,
     CONF_MQTT_PASSWORD,
     CONF_MQTT_USERNAME,
+    CONF_OUTLET_NAMES,
+    CONF_TOKEN,
     CONF_USER_ID,
     CONFIG_REFRESH_SECONDS,
     DOMAIN,
@@ -25,8 +28,17 @@ from .const import (
     OFFLINE_AFTER_SECONDS,
     POLL_INTERVAL_SECONDS,
 )
-from .sfcloud import AuthError, CannotConnect, Device, DeviceState, SpiderFarmerMqtt
+from .sfcloud import (
+    AuthError,
+    CannotConnect,
+    Device,
+    DeviceState,
+    SpiderFarmerApi,
+    SpiderFarmerError,
+    SpiderFarmerMqtt,
+)
 from .sfcloud.mqtt import GET_CONFIG_FILE, GET_DEV_STA, GET_SYS_STA
+from .sfcloud.outlet_names import outlet_device_type, parse_outlet_names
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -58,6 +70,12 @@ class SpiderFarmerCoordinator(DataUpdateCoordinator[dict[str, DeviceState]]):
             update_interval=timedelta(seconds=POLL_INTERVAL_SECONDS),
         )
         self.devices = {d.serial: d for d in devices_from_entry(entry)}
+        self.outlet_names = {
+            serial: dict(names)
+            for serial, names in entry.data.get(CONF_OUTLET_NAMES, {}).items()
+            if isinstance(names, dict)
+        }
+        self._names_lock = asyncio.Lock()
         self.mqtt = SpiderFarmerMqtt(
             entry.data[CONF_MQTT_USERNAME],
             entry.data[CONF_MQTT_PASSWORD],
@@ -145,3 +163,66 @@ class SpiderFarmerCoordinator(DataUpdateCoordinator[dict[str, DeviceState]]):
             and last is not None
             and time.monotonic() - last < OFFLINE_AFTER_SECONDS
         )
+
+    def _names_api(self, serial: str) -> tuple[SpiderFarmerApi, int]:
+        device_type = outlet_device_type(self.devices[serial].product_type)
+        if device_type is None:
+            raise HomeAssistantError("Cloud outlet names are not verified for this model")
+        return SpiderFarmerApi(
+            async_get_clientsession(self.hass), self.config_entry.data[CONF_TOKEN]
+        ), device_type
+
+    def _store_names(self, serial: str, names: dict[str, str]) -> None:
+        self.outlet_names = {**self.outlet_names, serial: dict(names)}
+        self.hass.config_entries.async_update_entry(
+            self.config_entry,
+            data={
+                **self.config_entry.data,
+                CONF_OUTLET_NAMES: {key: dict(value) for key, value in self.outlet_names.items()},
+            },
+        )
+        self.async_update_listeners()
+
+    def _names_error(self, err: SpiderFarmerError) -> HomeAssistantError:
+        if isinstance(err, AuthError):
+            # Only an explicit cloud-name operation asks for REST reauth.
+            # Keep the independent, healthy MQTT connection running.
+            self.config_entry.async_start_reauth(self.hass)
+            key = "names_auth_required"
+        else:
+            key = "names_failed"
+        return HomeAssistantError(translation_domain=DOMAIN, translation_key=key)
+
+    async def async_refresh_outlet_names(self, serial: str) -> None:
+        """Explicit refresh: normal operation and restart require MQTT only."""
+        async with self._names_lock:
+            api, device_type = self._names_api(serial)
+            try:
+                raw = await api.get_socket_names(serial, device_type)
+            except SpiderFarmerError as err:
+                raise self._names_error(err) from err
+            if not isinstance(raw, dict):
+                raise HomeAssistantError(translation_domain=DOMAIN, translation_key="names_failed")
+            self._store_names(serial, parse_outlet_names(raw))
+
+    async def async_set_outlet_name(self, serial: str, outlet: str, name: str) -> None:
+        """Write one cloud alias and confirm it with a fresh read, never MQTT control."""
+        if outlet not in {"O1", "O2", "O3", "O4", "O5"} or not name.strip():
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="name_invalid")
+        async with self._names_lock:
+            api, device_type = self._names_api(serial)
+            try:
+                await api.set_socket_name(serial, device_type, int(outlet[1:]), name)
+                raw = await api.get_socket_names(serial, device_type)
+            except SpiderFarmerError as err:
+                raise self._names_error(err) from err
+            if not isinstance(raw, dict):
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="name_unconfirmed"
+                )
+            names = parse_outlet_names(raw)
+            self._store_names(serial, names)
+            if names.get(outlet) != name:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="name_unconfirmed"
+                )
