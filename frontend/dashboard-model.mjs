@@ -1,7 +1,7 @@
 // User-facing dashboard strings are deliberately separate from HA backend names.
 export const STRINGS = {
   en: {
-    greenhouse: "Greenhouse", overview: "Overview", system: "System", live: "Live controller data · interface draft",
+    greenhouse: "Greenhouse", overview: "Overview", plantPlan: "Plant plan", system: "System", live: "Live controller data · interface draft",
     measurements: "Measurements", devices: "Digital devices", outlets: "Outlets", controller: "Controller",
     temperature: "Air temperature", humidity: "Relative humidity", vpd: "VPD", soil_temperature: "Soil temperature",
     soil_moisture: "Soil moisture", soil_ec: "Soil EC", ppfd: "PPFD", co2: "CO₂", light: "Light · digital port",
@@ -15,9 +15,17 @@ export const STRINGS = {
     windowNote: "Controller local time. An end before the start spans midnight. Save activates the real controller's time-window mode.",
     outlet: "Outlet", confirmOutlet: "Switch this real outlet?", loading: "Loading controls…",
     controlsFailed: "Controls could not be loaded. Reload the page.",
+    controllerPlan: "Controller plan", active: "Enabled", inactive: "Disabled", noPlan: "No plan reported by the controller.",
+    currentStage: "Current phase by controller dates", noCurrentStage: "No phase covers today; check the dates in the Spider Farmer app.", inactiveStage: "Plan disabled",
+    stageDates: "Controller phases", referenceProfile: "Comparison profile", auto: "Cannabis · autoflower (example)", photo: "Cannabis · photoperiod (light cycle only)",
+    comparisonStage: "Comparison phase", chooseStage: "Choose a phase", seedling: "Seedling", vegetative: "Vegetative growth", earlyFlower: "Early flowering", lateFlower: "Late flowering",
+    referenceNote: "These are example ranges, not controller settings. Choose the actual plant phase; nothing is sent to the device.",
+    photoNote: "Photoperiod plants typically change from 18/6 to 12/12 for flowering. Environment ranges for this profile are not configured yet.",
+    autoNote: "Autoflowers flower by age. 18/6 is a common light cycle through flowering; no automatic 12/12 switch is required.",
+    comparisonMissing: "Select a comparison phase to see measured values against example ranges.", target: "Reference range", low: "Below range", high: "Above range", inRange: "Within range", noReading: "No current reading", lightOff: "Light off · no PPFD comparison", current: "Current", controllerMode: "Light operating mode", unknownStage: "Unclear controller phase", planReadOnly: "Controller plan is shown read-only. App template name and effective stage switching are not verified.",
   },
   de: {
-    greenhouse: "Gewächshaus", overview: "Übersicht", system: "System", live: "Echte Controllerwerte · Oberflächenentwurf",
+    greenhouse: "Gewächshaus", overview: "Übersicht", plantPlan: "Pflanzplan", system: "System", live: "Echte Controllerwerte · Oberflächenentwurf",
     measurements: "Messwerte", devices: "Digitale Geräte", outlets: "Steckdosen", controller: "Controller",
     temperature: "Lufttemperatur", humidity: "Luftfeuchtigkeit", vpd: "VPD", soil_temperature: "Bodentemperatur",
     soil_moisture: "Bodenfeuchte", soil_ec: "Boden-EC", ppfd: "PPFD", co2: "CO₂", light: "Licht · digitaler Anschluss",
@@ -31,8 +39,37 @@ export const STRINGS = {
     windowNote: "Lokale Controller-Uhrzeit. Ende vor Start gilt über Mitternacht. Speichern aktiviert den Zeitfenstermodus am echten Controller.",
     outlet: "Steckdose", confirmOutlet: "Diese echte Steckdose umschalten?", loading: "Bedienelemente werden geladen…",
     controlsFailed: "Bedienelemente konnten nicht geladen werden. Lade die Seite neu.",
+    controllerPlan: "Controller-Pflanzplan", active: "Aktiviert", inactive: "Deaktiviert", noPlan: "Der Controller meldet keinen Pflanzplan.",
+    currentStage: "Aktuelle Phase nach Controller-Datum", noCurrentStage: "Keine Phase umfasst den heutigen Tag; prüfe die Daten in der Spider-Farmer-App.", inactiveStage: "Plan deaktiviert",
+    stageDates: "Controller-Phasen", referenceProfile: "Vergleichsprofil", auto: "Cannabis · Autoflower (Beispiel)", photo: "Cannabis · photoperiodisch (nur Lichtzyklus)",
+    comparisonStage: "Vergleichsphase", chooseStage: "Phase wählen", seedling: "Keimling", vegetative: "Wachstum", earlyFlower: "Frühe Blüte", lateFlower: "Späte Blüte",
+    referenceNote: "Dies sind Beispielbereiche, keine Controller-Einstellungen. Wähle die tatsächliche Pflanzenphase; es wird nichts ans Gerät gesendet.",
+    photoNote: "Photoperiodische Pflanzen werden für die Blüte üblicherweise von 18/6 auf 12/12 umgestellt. Umgebungsbereiche sind für dieses Profil noch nicht hinterlegt.",
+    autoNote: "Autoflower blüht altersabhängig. 18/6 ist ein gängiger Lichtzyklus auch während der Blüte; eine automatische 12/12-Umschaltung ist nicht nötig.",
+    comparisonMissing: "Wähle eine Vergleichsphase, um Messwerte mit Beispielbereichen zu vergleichen.", target: "Referenzbereich", low: "Unter Bereich", high: "Über Bereich", inRange: "Im Bereich", noReading: "Kein aktueller Messwert", lightOff: "Licht aus · kein PPFD-Vergleich", current: "Aktuell", controllerMode: "Licht-Betriebsmodus", unknownStage: "Controller-Phase unklar", planReadOnly: "Controller-Plan wird nur gelesen. Name der App-Vorlage und wirksame Phasenumschaltung sind noch nicht verifiziert.",
   },
 };
+
+// Examples from MSNL's 2026 autoflower temperature/RH and PPFD guides.
+// The ranges are reference data, not verified controller setpoints.
+export const AUTO_TARGETS = {
+  seedling: { temperature: [22, 25], humidity: [60, 70], ppfd: [100, 300] },
+  vegetative: { temperature: [22, 26], humidity: [50, 60], ppfd: [400, 600] },
+  earlyFlower: { temperature: [22, 25], humidity: [45, 55], ppfd: [700, 900] },
+  lateFlower: { temperature: [20, 24], humidity: [40, 50], ppfd: [700, 900] },
+};
+
+export function compareReading(reading, range) {
+  if (!range || reading == null || ["", "unknown", "unavailable"].includes(String(reading))) return "noReading";
+  const value = Number(reading);
+  if (!Number.isFinite(value)) return "noReading";
+  return value < range[0] ? "low" : value > range[1] ? "high" : "inRange";
+}
+
+export function currentControllerStage(plan, today) {
+  if (!plan?.enabled || !Array.isArray(plan.stages)) return null;
+  return plan.stages.find(stage => stage?.start_date && stage?.end_date && stage.start_date <= today && today <= stage.end_date) || null;
+}
 
 export function language(value = "en") {
   return String(value).toLowerCase().startsWith("de") ? "de" : "en";

@@ -1,0 +1,1814 @@
+asyncapi: 3.0.0
+info:
+  title: Spider Farmer MQTT — observed control-client protocol
+  version: 0.1.0
+  description: Unofficial observed draft for a logical control client. DOWN carries client requests
+    towards the controller; UP carries status and replies. The recorder subscribes only to this
+    owner's exact two topics and never publishes. Shared MQTT subscriptions do not expose the
+    publisher identity, so traffic may originate from the app, Home Assistant or another authorized
+    client. One labelled lab getConfigFile read probe was used to verify both directions. No write
+    was issued by the recorder. Only observed JSON message variants are described. Payload field
+    presence, ranges, units and error cases are not a complete verified contract. Personal values
+    and credentials are omitted. MQTT JSON is plaintext inside TLS, unlike encrypted REST bodies.
+defaultContentType: application/json
+servers:
+  cloud:
+    host: sf.mqtt.spider-farmer.com:8883
+    protocol: mqtts
+    description: TLS verified against the manufacturer CA embedded in the original APK, including
+      hostname verification. The observation connection uses MQTT 3.1.1; publisher protocol versions
+      were not inspected.
+    security:
+    - $ref: '#/components/securitySchemes/accountCredentials'
+channels:
+  commands:
+    address: SF/GGS/PS5/API/DOWN/{deviceSerial}
+    description: Requests/control messages towards the authorized SF-GGS-PS5.
+    parameters:
+      deviceSerial:
+        description: Controller serial; intentionally no real value or default.
+    messages:
+      command_getConfigFile:
+        $ref: '#/components/messages/command_getConfigFile'
+      command_getDevOpLog:
+        $ref: '#/components/messages/command_getDevOpLog'
+      command_getDevSta:
+        $ref: '#/components/messages/command_getDevSta'
+      command_getGGSDev:
+        $ref: '#/components/messages/command_getGGSDev'
+      command_getSysSta:
+        $ref: '#/components/messages/command_getSysSta'
+      command_setConfigField_calibration:
+        $ref: '#/components/messages/command_setConfigField_calibration'
+      command_setConfigField_outlet_O1:
+        $ref: '#/components/messages/command_setConfigField_outlet_O1'
+      command_setConfigField_target:
+        $ref: '#/components/messages/command_setConfigField_target'
+  events:
+    address: SF/GGS/PS5/API/UP/{deviceSerial}
+    description: Status pushes and replies from the device/cloud side. Topic direction does not
+      prove which backend component generated a reply.
+    parameters:
+      deviceSerial:
+        description: Controller serial; intentionally no real value or default.
+    messages:
+      push_getDevOpLog:
+        $ref: '#/components/messages/push_getDevOpLog'
+      push_getDevSta:
+        $ref: '#/components/messages/push_getDevSta'
+      push_getSysSta:
+        $ref: '#/components/messages/push_getSysSta'
+      response_getConfigFile:
+        $ref: '#/components/messages/response_getConfigFile'
+      response_getDevSta:
+        $ref: '#/components/messages/response_getDevSta'
+      response_getGGSDev:
+        $ref: '#/components/messages/response_getGGSDev'
+      response_getSysSta:
+        $ref: '#/components/messages/response_getSysSta'
+      response_setConfigField:
+        $ref: '#/components/messages/response_setConfigField'
+operations:
+  send_command_getConfigFile:
+    action: send
+    channel:
+      $ref: '#/channels/commands'
+    summary: Aktuelle Konfiguration abrufen
+    messages:
+    - $ref: '#/channels/commands/messages/command_getConfigFile'
+    reply:
+      channel:
+        $ref: '#/channels/events'
+      messages:
+      - $ref: '#/channels/events/messages/response_getConfigFile'
+  send_command_getDevOpLog:
+    action: send
+    channel:
+      $ref: '#/channels/commands'
+    summary: Geräte-Bedienprotokoll abrufen
+    messages:
+    - $ref: '#/channels/commands/messages/command_getDevOpLog'
+  send_command_getDevSta:
+    action: send
+    channel:
+      $ref: '#/channels/commands'
+    summary: Geräte- und Sensorstatus abrufen
+    messages:
+    - $ref: '#/channels/commands/messages/command_getDevSta'
+    reply:
+      channel:
+        $ref: '#/channels/events'
+      messages:
+      - $ref: '#/channels/events/messages/response_getDevSta'
+  send_command_getGGSDev:
+    action: send
+    channel:
+      $ref: '#/channels/commands'
+    summary: GGS-Geräteliste abrufen
+    messages:
+    - $ref: '#/channels/commands/messages/command_getGGSDev'
+    reply:
+      channel:
+        $ref: '#/channels/events'
+      messages:
+      - $ref: '#/channels/events/messages/response_getGGSDev'
+  send_command_getSysSta:
+    action: send
+    channel:
+      $ref: '#/channels/commands'
+    summary: Systemstatus abrufen
+    messages:
+    - $ref: '#/channels/commands/messages/command_getSysSta'
+    reply:
+      channel:
+        $ref: '#/channels/events'
+      messages:
+      - $ref: '#/channels/events/messages/response_getSysSta'
+  send_command_setConfigField_calibration:
+    action: send
+    channel:
+      $ref: '#/channels/commands'
+    summary: Konfigurationsblock schreiben / calibration
+    messages:
+    - $ref: '#/channels/commands/messages/command_setConfigField_calibration'
+    reply:
+      channel:
+        $ref: '#/channels/events'
+      messages:
+      - $ref: '#/channels/events/messages/response_setConfigField'
+  send_command_setConfigField_outlet_O1:
+    action: send
+    channel:
+      $ref: '#/channels/commands'
+    summary: Konfigurationsblock schreiben / outlet.O1
+    messages:
+    - $ref: '#/channels/commands/messages/command_setConfigField_outlet_O1'
+    reply:
+      channel:
+        $ref: '#/channels/events'
+      messages:
+      - $ref: '#/channels/events/messages/response_setConfigField'
+  send_command_setConfigField_target:
+    action: send
+    channel:
+      $ref: '#/channels/commands'
+    summary: Konfigurationsblock schreiben / target
+    messages:
+    - $ref: '#/channels/commands/messages/command_setConfigField_target'
+    reply:
+      channel:
+        $ref: '#/channels/events'
+      messages:
+      - $ref: '#/channels/events/messages/response_setConfigField'
+  receive_push_getDevOpLog:
+    action: receive
+    channel:
+      $ref: '#/channels/events'
+    summary: Geräte-Bedienprotokoll abrufen
+    messages:
+    - $ref: '#/channels/events/messages/push_getDevOpLog'
+  receive_push_getDevSta:
+    action: receive
+    channel:
+      $ref: '#/channels/events'
+    summary: Geräte- und Sensorstatus abrufen
+    messages:
+    - $ref: '#/channels/events/messages/push_getDevSta'
+  receive_push_getSysSta:
+    action: receive
+    channel:
+      $ref: '#/channels/events'
+    summary: Systemstatus abrufen
+    messages:
+    - $ref: '#/channels/events/messages/push_getSysSta'
+  receive_response_getConfigFile:
+    action: receive
+    channel:
+      $ref: '#/channels/events'
+    summary: Aktuelle Konfiguration abrufen
+    messages:
+    - $ref: '#/channels/events/messages/response_getConfigFile'
+  receive_response_getDevSta:
+    action: receive
+    channel:
+      $ref: '#/channels/events'
+    summary: Geräte- und Sensorstatus abrufen
+    messages:
+    - $ref: '#/channels/events/messages/response_getDevSta'
+  receive_response_getGGSDev:
+    action: receive
+    channel:
+      $ref: '#/channels/events'
+    summary: GGS-Geräteliste abrufen
+    messages:
+    - $ref: '#/channels/events/messages/response_getGGSDev'
+  receive_response_getSysSta:
+    action: receive
+    channel:
+      $ref: '#/channels/events'
+    summary: Systemstatus abrufen
+    messages:
+    - $ref: '#/channels/events/messages/response_getSysSta'
+  receive_response_setConfigField:
+    action: receive
+    channel:
+      $ref: '#/channels/events'
+    summary: Konfigurationsblock schreiben
+    messages:
+    - $ref: '#/channels/events/messages/response_setConfigField'
+components:
+  securitySchemes:
+    accountCredentials:
+      type: userPassword
+      description: MQTT account credentials returned by the Spider Farmer login; values are not
+        included.
+  messages:
+    command_getConfigFile:
+      name: command_getConfigFile
+      title: Aktuelle Konfiguration abrufen
+      summary: Observed client request/control message
+      payload:
+        $ref: '#/components/schemas/command_getConfigFile'
+      x-observed-count: 23
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes: []
+      correlationId:
+        description: Observed request/reply correlation value; exact matches may still be ambiguous
+          if different clients reuse it.
+        location: $message.payload#/msgId
+    command_getDevOpLog:
+      name: command_getDevOpLog
+      title: Geräte-Bedienprotokoll abrufen
+      summary: Observed client request/control message
+      payload:
+        $ref: '#/components/schemas/command_getDevOpLog'
+      x-observed-count: 2
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes: []
+    command_getDevSta:
+      name: command_getDevSta
+      title: Geräte- und Sensorstatus abrufen
+      summary: Observed client request/control message
+      payload:
+        $ref: '#/components/schemas/command_getDevSta'
+      x-observed-count: 3
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes: []
+      correlationId:
+        description: Observed request/reply correlation value; exact matches may still be ambiguous
+          if different clients reuse it.
+        location: $message.payload#/msgId
+    command_getGGSDev:
+      name: command_getGGSDev
+      title: GGS-Geräteliste abrufen
+      summary: Observed client request/control message
+      payload:
+        $ref: '#/components/schemas/command_getGGSDev'
+      x-observed-count: 1
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes: []
+      correlationId:
+        description: Observed request/reply correlation value; exact matches may still be ambiguous
+          if different clients reuse it.
+        location: $message.payload#/msgId
+    command_getSysSta:
+      name: command_getSysSta
+      title: Systemstatus abrufen
+      summary: Observed client request/control message
+      payload:
+        $ref: '#/components/schemas/command_getSysSta'
+      x-observed-count: 3
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes: []
+      correlationId:
+        description: Observed request/reply correlation value; exact matches may still be ambiguous
+          if different clients reuse it.
+        location: $message.payload#/msgId
+    command_setConfigField_calibration:
+      name: command_setConfigField_calibration
+      title: Konfigurationsblock schreiben / calibration
+      summary: Observed client request/control message
+      payload:
+        $ref: '#/components/schemas/command_setConfigField_calibration'
+      x-observed-count: 1
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes: []
+      correlationId:
+        description: Observed request/reply correlation value; exact matches may still be ambiguous
+          if different clients reuse it.
+        location: $message.payload#/msgId
+    command_setConfigField_outlet_O1:
+      name: command_setConfigField_outlet_O1
+      title: Konfigurationsblock schreiben / outlet.O1
+      summary: Observed client request/control message
+      payload:
+        $ref: '#/components/schemas/command_setConfigField_outlet_O1'
+      x-observed-count: 4
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes: []
+      correlationId:
+        description: Observed request/reply correlation value; exact matches may still be ambiguous
+          if different clients reuse it.
+        location: $message.payload#/msgId
+    command_setConfigField_target:
+      name: command_setConfigField_target
+      title: Konfigurationsblock schreiben / target
+      summary: Observed client request/control message
+      payload:
+        $ref: '#/components/schemas/command_setConfigField_target'
+      x-observed-count: 1
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes: []
+      correlationId:
+        description: Observed request/reply correlation value; exact matches may still be ambiguous
+          if different clients reuse it.
+        location: $message.payload#/msgId
+    push_getDevOpLog:
+      name: push_getDevOpLog
+      title: Geräte-Bedienprotokoll abrufen
+      summary: Observed message without msgId; not uniquely request-correlated
+      payload:
+        $ref: '#/components/schemas/push_getDevOpLog'
+      x-observed-count: 2
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes:
+      - '200'
+    push_getDevSta:
+      name: push_getDevSta
+      title: Geräte- und Sensorstatus abrufen
+      summary: Observed message without msgId; not uniquely request-correlated
+      payload:
+        $ref: '#/components/schemas/push_getDevSta'
+      x-observed-count: 965
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes:
+      - '200'
+    push_getSysSta:
+      name: push_getSysSta
+      title: Systemstatus abrufen
+      summary: Observed message without msgId; not uniquely request-correlated
+      payload:
+        $ref: '#/components/schemas/push_getSysSta'
+      x-observed-count: 582
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes:
+      - '200'
+    response_getConfigFile:
+      name: response_getConfigFile
+      title: Aktuelle Konfiguration abrufen
+      summary: Observed reply with msgId
+      payload:
+        $ref: '#/components/schemas/response_getConfigFile'
+      x-observed-count: 23
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes:
+      - '200'
+      correlationId:
+        description: Observed request/reply correlation value; exact matches may still be ambiguous
+          if different clients reuse it.
+        location: $message.payload#/msgId
+    response_getDevSta:
+      name: response_getDevSta
+      title: Geräte- und Sensorstatus abrufen
+      summary: Observed reply with msgId
+      payload:
+        $ref: '#/components/schemas/response_getDevSta'
+      x-observed-count: 3
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes:
+      - '200'
+      correlationId:
+        description: Observed request/reply correlation value; exact matches may still be ambiguous
+          if different clients reuse it.
+        location: $message.payload#/msgId
+    response_getGGSDev:
+      name: response_getGGSDev
+      title: GGS-Geräteliste abrufen
+      summary: Observed reply with msgId
+      payload:
+        $ref: '#/components/schemas/response_getGGSDev'
+      x-observed-count: 1
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes:
+      - '200'
+      correlationId:
+        description: Observed request/reply correlation value; exact matches may still be ambiguous
+          if different clients reuse it.
+        location: $message.payload#/msgId
+    response_getSysSta:
+      name: response_getSysSta
+      title: Systemstatus abrufen
+      summary: Observed reply with msgId
+      payload:
+        $ref: '#/components/schemas/response_getSysSta'
+      x-observed-count: 3
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes:
+      - '200'
+      correlationId:
+        description: Observed request/reply correlation value; exact matches may still be ambiguous
+          if different clients reuse it.
+        location: $message.payload#/msgId
+    response_setConfigField:
+      name: response_setConfigField
+      title: Konfigurationsblock schreiben
+      summary: Observed reply with msgId
+      payload:
+        $ref: '#/components/schemas/response_setConfigField'
+      x-observed-count: 6
+      x-observed-qos:
+      - 0
+      x-observed-retain:
+      - false
+      x-observed-status-codes:
+      - '200'
+      correlationId:
+        description: Observed request/reply correlation value; exact matches may still be ambiguous
+          if different clients reuse it.
+        location: $message.payload#/msgId
+  schemas:
+    command_getConfigFile:
+      type: object
+      properties:
+        method:
+          type: string
+          const: getConfigFile
+        msgId:
+          type: string
+        pid:
+          type: string
+        uid:
+          description: Sensitive value redacted; its type has not been inferred.
+      required:
+      - method
+    command_getDevOpLog:
+      type: object
+      properties:
+        method:
+          type: string
+          const: getDevOpLog
+        params:
+          type: object
+          properties:
+            limit:
+              type: integer
+            id:
+              type: integer
+      required:
+      - method
+    command_getDevSta:
+      type: object
+      properties:
+        method:
+          type: string
+          const: getDevSta
+        msgId:
+          type: string
+        pid:
+          type: string
+        uid:
+          description: Sensitive value redacted; its type has not been inferred.
+      required:
+      - method
+    command_getGGSDev:
+      type: object
+      properties:
+        method:
+          type: string
+          const: getGGSDev
+        msgId:
+          type: string
+        pid:
+          type: string
+        uid:
+          description: Sensitive value redacted; its type has not been inferred.
+      required:
+      - method
+    command_getSysSta:
+      type: object
+      properties:
+        method:
+          type: string
+          const: getSysSta
+        msgId:
+          type: string
+        pid:
+          type: string
+        uid:
+          description: Sensitive value redacted; its type has not been inferred.
+      required:
+      - method
+    command_setConfigField_calibration:
+      type: object
+      properties:
+        method:
+          type: string
+          const: setConfigField
+        pid:
+          type: string
+        params:
+          type: object
+          properties:
+            keyPath:
+              type: array
+              items:
+                type: string
+              const:
+              - calibration
+            calibration:
+              type: object
+              properties:
+                temp:
+                  type: number
+                humi:
+                  type: number
+                co2:
+                  type: number
+                ppfd:
+                  type: number
+        msgId:
+          type: string
+        uid:
+          description: Sensitive value redacted; its type has not been inferred.
+      required:
+      - method
+    command_setConfigField_outlet_O1:
+      type: object
+      properties:
+        method:
+          type: string
+          const: setConfigField
+        pid:
+          type: string
+        params:
+          type: object
+          properties:
+            keyPath:
+              type: array
+              items:
+                type: string
+              const:
+              - outlet
+              - O1
+            O1:
+              type: object
+              properties:
+                modeType:
+                  type: integer
+                cycleTime:
+                  type: object
+                  properties:
+                    weekmask:
+                      type: integer
+                    times:
+                      type: integer
+                timePeriod:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      weekmask:
+                        type: integer
+                mOnOff:
+                  type: integer
+                addWater:
+                  type: object
+                  properties:
+                    time:
+                      type: integer
+        msgId:
+          type: string
+        uid:
+          description: Sensitive value redacted; its type has not been inferred.
+      required:
+      - method
+    command_setConfigField_target:
+      type: object
+      properties:
+        method:
+          type: string
+          const: setConfigField
+        pid:
+          type: string
+        params:
+          type: object
+          properties:
+            keyPath:
+              type: array
+              items:
+                type: string
+              const:
+              - target
+            target:
+              type: object
+              properties:
+                dayTime:
+                  type: object
+                  properties:
+                    startTime:
+                      type: integer
+                    endTime:
+                      type: integer
+                temp:
+                  type: object
+                  properties:
+                    targetDay:
+                      type: number
+                    targetNight:
+                      type: number
+                    deadband:
+                      type: number
+                humi:
+                  type: object
+                  properties:
+                    targetDay:
+                      type: number
+                    targetNight:
+                      type: number
+                    deadband:
+                      type: number
+                co2:
+                  type: object
+                  properties:
+                    targetDay:
+                      type: number
+                    targetNight:
+                      type: number
+                    deadband:
+                      type: number
+        msgId:
+          type: string
+        uid:
+          description: Sensitive value redacted; its type has not been inferred.
+      required:
+      - method
+    push_getDevOpLog:
+      type: object
+      properties:
+        method:
+          type: string
+          const: getDevOpLog
+        pid:
+          type: string
+        pcode:
+          type: integer
+        uid:
+          description: Sensitive value redacted; its type has not been inferred.
+        UTC:
+          type: integer
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          type: object
+          properties:
+            count:
+              type: integer
+            list:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  epoch:
+                    type: integer
+                  devType:
+                    type: integer
+                  opType:
+                    type: integer
+                  subidx:
+                    type: integer
+      required:
+      - method
+    push_getDevSta:
+      type: object
+      properties:
+        method:
+          type: string
+          const: getDevSta
+        pid:
+          type: string
+        pcode:
+          type: integer
+        uid:
+          description: Sensitive value redacted; its type has not been inferred.
+        UTC:
+          type: integer
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          type: object
+          properties:
+            outlet:
+              type: object
+              properties:
+                psmode:
+                  type: integer
+                O1:
+                  type: object
+                  properties:
+                    on:
+                      type: integer
+                O2:
+                  type: object
+                  properties:
+                    on:
+                      type: integer
+                O3:
+                  type: object
+                  properties:
+                    on:
+                      type: integer
+                O4:
+                  type: object
+                  properties:
+                    on:
+                      type: integer
+                O5:
+                  type: object
+                  properties:
+                    on:
+                      type: integer
+            alarmLast:
+              type: object
+              properties:
+                id:
+                  type: integer
+                epoch:
+                  type: integer
+                devType:
+                  type: integer
+                alarmType:
+                  type: integer
+            oplogLast:
+              type: object
+              properties:
+                id:
+                  type: integer
+                epoch:
+                  type: integer
+                devType:
+                  type: integer
+                opType:
+                  type: integer
+                subidx:
+                  type: integer
+            sensor:
+              type: object
+              properties:
+                temp:
+                  anyOf:
+                  - type: number
+                  - type: integer
+                humi:
+                  anyOf:
+                  - type: number
+                  - type: integer
+                vpd:
+                  type: number
+                tempSoil:
+                  anyOf:
+                  - type: number
+                  - type: integer
+                humiSoil:
+                  type: number
+                ECSoil:
+                  anyOf:
+                  - type: number
+                  - type: integer
+                isDayEnvTarget:
+                  type: integer
+                isDaySensor:
+                  type: integer
+            sensors:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  tempSoil:
+                    anyOf:
+                    - type: number
+                    - type: integer
+                  humiSoil:
+                    type: number
+                  ECSoil:
+                    anyOf:
+                    - type: number
+                    - type: integer
+                  type:
+                    type: integer
+                  typeCode:
+                    type: integer
+            light:
+              type: object
+              properties:
+                on:
+                  type: integer
+                level:
+                  type: integer
+            light2:
+              type: object
+              properties:
+                level:
+                  type: integer
+            blower:
+              type: object
+              properties:
+                modeType:
+                  type: integer
+                on:
+                  type: integer
+                level:
+                  type: integer
+            fan:
+              type: object
+              properties:
+                modeType:
+                  type: integer
+                on:
+                  type: integer
+                level:
+                  type: integer
+      required:
+      - method
+    push_getSysSta:
+      type: object
+      properties:
+        method:
+          type: string
+          const: getSysSta
+        pid:
+          type: string
+        pcode:
+          type: integer
+        uid:
+          description: Sensitive value redacted; its type has not been inferred.
+        UTC:
+          type: integer
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          type: object
+          properties:
+            sys:
+              type: object
+              properties:
+                ver:
+                  type: string
+                hwcode:
+                  type: integer
+                hwver:
+                  type: string
+                buildTime:
+                  type: string
+                localtime:
+                  type: string
+                timezone:
+                  type: string
+                TZ:
+                  type: string
+                gmtoff:
+                  type: integer
+                upCount:
+                  type: integer
+                upTime:
+                  type: integer
+                mem:
+                  type: integer
+                UTC:
+                  type: integer
+                tzoff:
+                  type: integer
+                verUpdateNum:
+                  type: integer
+                verUpdateTime:
+                  type: integer
+                verUpdateWho:
+                  type: string
+                wifi:
+                  description: Sensitive value redacted; its type has not been inferred.
+                eth:
+                  type: object
+                  properties:
+                    isConnect:
+                      type: integer
+                mqtt:
+                  type: object
+                  properties:
+                    isConnect:
+                      type: integer
+                    connectTime:
+                      type: integer
+                bluetooth:
+                  type: object
+                  properties:
+                    isConnect:
+                      type: integer
+      required:
+      - method
+    response_getConfigFile:
+      type: object
+      properties:
+        method:
+          type: string
+          const: getConfigFile
+        msgId:
+          type: string
+        pid:
+          type: string
+        pcode:
+          type: integer
+        uid:
+          description: Sensitive value redacted; its type has not been inferred.
+        UTC:
+          type: integer
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          type: object
+          properties:
+            configFile:
+              type: object
+              properties:
+                alarm:
+                  type: object
+                  properties:
+                    temp:
+                      type: object
+                      properties:
+                        vmin:
+                          type: integer
+                        vmax:
+                          type: integer
+                    humi:
+                      type: object
+                      properties:
+                        vmin:
+                          type: integer
+                        vmax:
+                          type: integer
+                    co2:
+                      type: object
+                      properties:
+                        vmin:
+                          type: integer
+                        vmax:
+                          type: integer
+                    tempSoil:
+                      type: object
+                      properties:
+                        vmin:
+                          type: integer
+                        vmax:
+                          type: integer
+                    humiSoil:
+                      type: object
+                      properties:
+                        vmin:
+                          type: integer
+                        vmax:
+                          type: integer
+                    ECSoil:
+                      type: object
+                      properties:
+                        vmin:
+                          type: integer
+                        vmax:
+                          type: number
+                    vpd:
+                      type: object
+                      properties:
+                        vmin:
+                          type: number
+                        vmax:
+                          type: number
+                    ppfd:
+                      type: object
+                      properties:
+                        vmax:
+                          type: integer
+                system:
+                  type: object
+                  properties:
+                    scroff:
+                      type: integer
+                    buzzer:
+                      type: integer
+                    alarmTone:
+                      type: integer
+                    hour:
+                      type: integer
+                    verUpdateNum:
+                      type: integer
+                    verUpdateTime:
+                      type: integer
+                    verUpdateWho:
+                      type: string
+                target:
+                  type: object
+                  properties:
+                    dayTime:
+                      type: object
+                      properties:
+                        startTime:
+                          type: integer
+                        endTime:
+                          type: integer
+                    temp:
+                      type: object
+                      properties:
+                        targetDay:
+                          type: integer
+                        targetNight:
+                          type: integer
+                        deadband:
+                          type: integer
+                    humi:
+                      type: object
+                      properties:
+                        targetDay:
+                          type: integer
+                        targetNight:
+                          type: integer
+                        deadband:
+                          type: integer
+                    co2:
+                      type: object
+                      properties:
+                        targetDay:
+                          type: integer
+                        targetNight:
+                          type: integer
+                        deadband:
+                          type: integer
+                outlet:
+                  type: object
+                  properties:
+                    O1:
+                      type: object
+                      properties:
+                        modeType:
+                          type: integer
+                        cycleTime:
+                          type: object
+                          properties:
+                            weekmask:
+                              type: integer
+                            times:
+                              type: integer
+                        timePeriod:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              weekmask:
+                                type: integer
+                        mOnOff:
+                          type: integer
+                        addWater:
+                          type: object
+                          properties:
+                            time:
+                              type: integer
+                    O4:
+                      type: object
+                      properties:
+                        modeType:
+                          type: integer
+                        cycleTime:
+                          type: object
+                          properties:
+                            weekmask:
+                              type: integer
+                            times:
+                              type: integer
+                        timePeriod:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              weekmask:
+                                type: integer
+                              enabled:
+                                type: integer
+                        mOnOff:
+                          type: integer
+                        addWater:
+                          type: object
+                          properties:
+                            time:
+                              type: integer
+                    O2:
+                      type: object
+                      properties:
+                        modeType:
+                          type: integer
+                        timePeriod:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              weekmask:
+                                type: integer
+                        mOnOff:
+                          type: integer
+                        addWater:
+                          type: object
+                          properties:
+                            time:
+                              type: integer
+                    O3:
+                      type: object
+                      properties:
+                        modeType:
+                          type: integer
+                        cycleTime:
+                          type: object
+                          properties:
+                            weekmask:
+                              type: integer
+                        timePeriod:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              weekmask:
+                                type: integer
+                        humiAdd:
+                          type: integer
+                        mOnOff:
+                          type: integer
+                        wateringEnv:
+                          type: object
+                          properties:
+                            period:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  enabled:
+                                    type: integer
+                                  startTime:
+                                    type: integer
+                                  endTime:
+                                    type: integer
+                                  openDur:
+                                    type: integer
+                                  closeDur:
+                                    type: integer
+                                  target:
+                                    type: integer
+                                  dry:
+                                    type: integer
+                                  tmn:
+                                    type: integer
+                            extra:
+                              type: object
+                              properties:
+                                enabled:
+                                  type: integer
+                                openDur:
+                                  type: integer
+                                closeDur:
+                                  type: integer
+                                dry:
+                                  type: integer
+                        bind:
+                          type: object
+                          properties:
+                            bindType:
+                              type: integer
+                            id:
+                              type: string
+                        addWater:
+                          type: object
+                          properties:
+                            time:
+                              type: integer
+                    O5:
+                      type: object
+                      properties:
+                        modeType:
+                          type: integer
+                        cycleTime:
+                          type: object
+                          properties:
+                            weekmask:
+                              type: integer
+                        timePeriod:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              weekmask:
+                                type: integer
+                        mOnOff:
+                          type: integer
+                        addWater:
+                          type: object
+                          properties:
+                            time:
+                              type: integer
+                device:
+                  type: object
+                  properties:
+                    blower:
+                      type: object
+                      properties:
+                        modeType:
+                          type: integer
+                        maxSpeed:
+                          type: integer
+                        closeCO2:
+                          type: integer
+                        timePeriod:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              weekmask:
+                                type: integer
+                        mOnOff:
+                          type: integer
+                        mLevel:
+                          type: integer
+                        cycleTime:
+                          type: object
+                          properties:
+                            weekmask:
+                              type: integer
+                            times:
+                              type: integer
+                    fan:
+                      type: object
+                      properties:
+                        modeType:
+                          type: integer
+                        shakeLevel:
+                          type: integer
+                        natural:
+                          type: integer
+                        timePeriod:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              weekmask:
+                                type: integer
+                        mOnOff:
+                          type: integer
+                        mLevel:
+                          type: integer
+                    light:
+                      type: object
+                      properties:
+                        modeType:
+                          type: integer
+                        lastAutoModeType:
+                          type: integer
+                        mOnOff:
+                          type: integer
+                        mLevel:
+                          type: integer
+                    light2:
+                      type: object
+                      properties:
+                        modeType:
+                          type: integer
+                        lastAutoModeType:
+                          type: integer
+                        mOnOff:
+                          type: integer
+                        mLevel:
+                          type: integer
+                calibration:
+                  type: object
+                  properties:
+                    temp:
+                      type: integer
+                    humi:
+                      type: integer
+                    co2:
+                      type: integer
+                    ppfd:
+                      type: integer
+                plan:
+                  type: object
+                  properties:
+                    enabled:
+                      type: integer
+                    stage:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          stageId:
+                            type: integer
+                          label:
+                            type: string
+                          startDate:
+                            type: integer
+                          endDate:
+                            type: integer
+                          alarmDate:
+                            type: integer
+                          color:
+                            type: integer
+                          light1:
+                            type: object
+                            properties:
+                              modeType:
+                                type: integer
+                              darkTemp:
+                                type: integer
+                              offTemp:
+                                type: integer
+                              timePeriod:
+                                type: array
+                                items:
+                                  type: object
+                                  properties:
+                                    enabled:
+                                      type: integer
+                                    weekmask:
+                                      type: integer
+                                    startTime:
+                                      type: integer
+                                    endTime:
+                                      type: integer
+                                    brightness:
+                                      type: integer
+                                    fadeTime:
+                                      type: integer
+                              ppfdPeriod:
+                                type: array
+                                items:
+                                  type: object
+                                  properties:
+                                    enabled:
+                                      type: integer
+                                    weekmask:
+                                      type: integer
+                                    startTime:
+                                      type: integer
+                                    endTime:
+                                      type: integer
+                                    brightness:
+                                      type: integer
+                                    fadeTime:
+                                      type: integer
+                              mOnOff:
+                                type: integer
+                              mLevel:
+                                type: integer
+                              ppfdMinBrightness:
+                                type: integer
+                              ppfdMaxBrightness:
+                                type: integer
+                          light2:
+                            type: object
+                            properties:
+                              modeType:
+                                type: integer
+                              darkTemp:
+                                type: integer
+                              offTemp:
+                                type: integer
+                              timePeriod:
+                                type: array
+                                items:
+                                  type: object
+                                  properties:
+                                    enabled:
+                                      type: integer
+                                    weekmask:
+                                      type: integer
+                                    brightness:
+                                      type: integer
+                                    fadeTime:
+                                      type: integer
+                              ppfdPeriod:
+                                type: array
+                                items:
+                                  type: object
+                                  properties:
+                                    enabled:
+                                      type: integer
+                                    weekmask:
+                                      type: integer
+                                    startTime:
+                                      type: integer
+                                    endTime:
+                                      type: integer
+                                    brightness:
+                                      type: integer
+                                    fadeTime:
+                                      type: integer
+                              mOnOff:
+                                type: integer
+                              mLevel:
+                                type: integer
+                              ppfdMinBrightness:
+                                type: integer
+                              ppfdMaxBrightness:
+                                type: integer
+                          target:
+                            type: object
+                            properties:
+                              dayTime:
+                                type: object
+                                properties:
+                                  startTime:
+                                    type: integer
+                                  endTime:
+                                    type: integer
+                              temp:
+                                type: object
+                                properties:
+                                  targetDay:
+                                    type: integer
+                                  targetNight:
+                                    type: integer
+                                  deadband:
+                                    type: integer
+                              humi:
+                                type: object
+                                properties:
+                                  targetDay:
+                                    type: integer
+                                  targetNight:
+                                    type: integer
+                                  deadband:
+                                    type: integer
+                              co2:
+                                type: object
+                                properties:
+                                  targetDay:
+                                    type: integer
+                                  targetNight:
+                                    type: integer
+                                  deadband:
+                                    type: integer
+      required:
+      - method
+    response_getDevSta:
+      type: object
+      properties:
+        method:
+          type: string
+          const: getDevSta
+        msgId:
+          type: string
+        pid:
+          type: string
+        pcode:
+          type: integer
+        uid:
+          description: Sensitive value redacted; its type has not been inferred.
+        UTC:
+          type: integer
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          type: object
+          properties:
+            outlet:
+              type: object
+              properties:
+                psmode:
+                  type: integer
+                O1:
+                  type: object
+                  properties:
+                    on:
+                      type: integer
+                O2:
+                  type: object
+                  properties:
+                    on:
+                      type: integer
+                O3:
+                  type: object
+                  properties:
+                    on:
+                      type: integer
+                O4:
+                  type: object
+                  properties:
+                    on:
+                      type: integer
+                O5:
+                  type: object
+                  properties:
+                    on:
+                      type: integer
+            alarmLast:
+              type: object
+              properties:
+                id:
+                  type: integer
+                epoch:
+                  type: integer
+                devType:
+                  type: integer
+                alarmType:
+                  type: integer
+            oplogLast:
+              type: object
+              properties:
+                id:
+                  type: integer
+                epoch:
+                  type: integer
+                devType:
+                  type: integer
+                opType:
+                  type: integer
+                subidx:
+                  type: integer
+            sensor:
+              type: object
+              properties:
+                temp:
+                  anyOf:
+                  - type: number
+                  - type: integer
+                humi:
+                  type: number
+                vpd:
+                  type: number
+                tempSoil:
+                  type: number
+                humiSoil:
+                  type: number
+                ECSoil:
+                  type: number
+                isDayEnvTarget:
+                  type: integer
+                isDaySensor:
+                  type: integer
+            sensors:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  tempSoil:
+                    type: number
+                  humiSoil:
+                    type: number
+                  ECSoil:
+                    type: number
+                  type:
+                    type: integer
+                  typeCode:
+                    type: integer
+            light:
+              type: object
+              properties:
+                on:
+                  type: integer
+                level:
+                  type: integer
+            light2:
+              type: object
+              properties:
+                level:
+                  type: integer
+            blower:
+              type: object
+              properties:
+                modeType:
+                  type: integer
+                on:
+                  type: integer
+                level:
+                  type: integer
+            fan:
+              type: object
+              properties:
+                modeType:
+                  type: integer
+                on:
+                  type: integer
+                level:
+                  type: integer
+      required:
+      - method
+    response_getGGSDev:
+      type: object
+      properties:
+        method:
+          type: string
+          const: getGGSDev
+        msgId:
+          type: string
+        pid:
+          type: string
+        pcode:
+          type: integer
+        uid:
+          description: Sensitive value redacted; its type has not been inferred.
+        UTC:
+          type: integer
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          type: object
+          properties:
+            list:
+              type: array
+              items:
+                type: object
+                properties:
+                  uartNum:
+                    type: integer
+                  devID:
+                    type: string
+                  fwVersion:
+                    type: string
+                  hwVersion:
+                    type: string
+                  slaveId:
+                    type: integer
+                  typeCode:
+                    type: integer
+      required:
+      - method
+    response_getSysSta:
+      type: object
+      properties:
+        method:
+          type: string
+          const: getSysSta
+        msgId:
+          type: string
+        pid:
+          type: string
+        pcode:
+          type: integer
+        uid:
+          description: Sensitive value redacted; its type has not been inferred.
+        UTC:
+          type: integer
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          type: object
+          properties:
+            sys:
+              type: object
+              properties:
+                ver:
+                  type: string
+                hwcode:
+                  type: integer
+                hwver:
+                  type: string
+                buildTime:
+                  type: string
+                localtime:
+                  type: string
+                timezone:
+                  type: string
+                TZ:
+                  type: string
+                gmtoff:
+                  type: integer
+                upCount:
+                  type: integer
+                upTime:
+                  type: integer
+                mem:
+                  type: integer
+                UTC:
+                  type: integer
+                tzoff:
+                  type: integer
+                verUpdateNum:
+                  type: integer
+                verUpdateTime:
+                  type: integer
+                verUpdateWho:
+                  type: string
+                wifi:
+                  description: Sensitive value redacted; its type has not been inferred.
+                eth:
+                  type: object
+                  properties:
+                    isConnect:
+                      type: integer
+                mqtt:
+                  type: object
+                  properties:
+                    isConnect:
+                      type: integer
+                    connectTime:
+                      type: integer
+                bluetooth:
+                  type: object
+                  properties:
+                    isConnect:
+                      type: integer
+      required:
+      - method
+    response_setConfigField:
+      type: object
+      properties:
+        method:
+          type: string
+          const: setConfigField
+        msgId:
+          type: string
+        pid:
+          type: string
+        pcode:
+          type: integer
+        uid:
+          description: Sensitive value redacted; its type has not been inferred.
+        UTC:
+          type: integer
+        code:
+          type: integer
+        msg:
+          type: string
+      required:
+      - method
+x-observation-summary:
+  messages: 1623
+  methods:
+  - getConfigFile
+  - getDevOpLog
+  - getDevSta
+  - getGGSDev
+  - getSysSta
+  - setConfigField
+  directions:
+    controller_to_clients: 1585
+    clients_to_controller: 38
+  exactMsgIdReplies: 36
+  ambiguousMsgIdReplies: 0
+  labelledLabReadRequests: 1
+  recorderPublishes: 0

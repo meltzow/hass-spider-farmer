@@ -1,4 +1,4 @@
-import { language, text, validWindow } from "./dashboard-model.mjs?v=3";
+import { AUTO_TARGETS, compareReading, currentControllerStage, language, text, validWindow } from "./dashboard-model.mjs?v=4";
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 const METRICS = ["temperature", "humidity", "vpd", "soil_temperature", "soil_moisture", "soil_ec", "ppfd", "co2"];
@@ -9,6 +9,8 @@ class SpiderFarmerDashboard extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._cards = [];
     this._page = "overview";
+    this._comparisonProfile = "auto";
+    this._comparisonStage = "";
     this._generation = 0;
   }
   setConfig(config) {
@@ -52,7 +54,7 @@ class SpiderFarmerDashboard extends HTMLElement {
       .columns{display:grid;grid-template-columns:1.1fr 1fr 0.8fr;gap:24px;align-items:start}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
       ha-card,.box{display:block;background:var(--ha-card-background,var(--card-background-color));border:1px solid var(--ha-card-border-color,var(--divider-color));border-radius:var(--ha-card-border-radius,12px);padding:16px}
       .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-      input,button{font:inherit;color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);padding:10px 12px;min-height:44px}
+      input,button,select{font:inherit;color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);padding:10px 12px;min-height:44px}
       button{cursor:pointer}button.primary{background:var(--primary-color);color:var(--text-primary-color,#fff);border-color:transparent}button:disabled{opacity:.5;cursor:default}
       button[aria-current=page]{border-color:var(--primary-color)}button:focus-visible,input:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}
       .metric{cursor:pointer;min-height:112px}.label{color:var(--secondary-text-color);font-size:14px}.reading{font-size:26px;font-weight:500;margin:9px 0}
@@ -60,13 +62,16 @@ class SpiderFarmerDashboard extends HTMLElement {
       .sub{font-size:13px;color:var(--secondary-text-color)}
       .stack{display:grid;gap:12px}.fans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.native{display:contents}
       .hidden{display:none!important}
+      .plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.plan-grid h3{margin:0 0 10px}.plan-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.plan-stage{padding:10px 0;border-top:1px solid var(--divider-color)}
+      .comparison{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}.comparison .reading{font-size:21px}.status{font-weight:600}.status.low,.status.high{color:var(--error-color,#d9534f)}.status.inRange{color:var(--success-color,#4caf50)}.status.noReading,.status.lightOff{color:var(--secondary-text-color)}
       dialog{color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:16px;max-width:min(520px,calc(100vw - 32px));width:100%;padding:24px}
       dialog::backdrop{background:rgba(0,0,0,.5)}dialog header{margin-bottom:12px}dialog h2{margin:0}form{display:grid;gap:16px}label{display:grid;gap:7px}output{line-height:1.5}dialog .actions{justify-content:flex-end}
       @media(max-width:1050px){.columns{grid-template-columns:1fr 1fr}.outlets{grid-column:1/-1}.outlets .stack{grid-template-columns:repeat(3,1fr)}}
       @media(max-width:650px){.wrap{padding:12px}.columns{grid-template-columns:1fr}.outlets{grid-column:auto}.outlets .stack{grid-template-columns:1fr 1fr}.reading{font-size:23px}}
+      @media(max-width:750px){.plan-grid,.plan-fields{grid-template-columns:1fr}.comparison{grid-template-columns:1fr}}
     </style><div class="wrap">
       <header><div><h1>${esc(this._t("greenhouse"))}</h1><p>${esc(this._t("live"))}</p></div><nav class="actions">
-        <button data-page="overview">${esc(this._t("overview"))}</button><button data-page="system">${esc(this._t("system"))}</button>
+        <button data-page="overview">${esc(this._t("overview"))}</button><button data-page="plant-plan">${esc(this._t("plantPlan"))}</button><button data-page="system">${esc(this._t("system"))}</button>
       </nav></header>
       <div id="overview">
         <div class="columns"><section><h2>${esc(this._t("measurements"))}</h2><div class="tiles" id="metrics"></div>
@@ -75,6 +80,12 @@ class SpiderFarmerDashboard extends HTMLElement {
         </div><div class="fans" id="fans"></div><p class="sub">${esc(this._t("noDevice"))}</p></section>
         <section class="outlets"><h2>${esc(this._t("outlets"))}</h2><div class="stack" id="outlets"></div></section></div>
       </div>
+      <section id="plant-plan" class="hidden"><h2>${esc(this._t("plantPlan"))}</h2><div class="plan-grid">
+        <ha-card><h3>${esc(this._t("controllerPlan"))}</h3><div id="controller-plan"></div><p class="sub">${esc(this._t("planReadOnly"))}</p></ha-card>
+        <ha-card><h3>${esc(this._t("referenceProfile"))}</h3><div class="plan-fields"><label>${esc(this._t("referenceProfile"))}<select id="comparison-profile"><option value="auto">${esc(this._t("auto"))}</option><option value="photo">${esc(this._t("photo"))}</option></select></label>
+          <label>${esc(this._t("comparisonStage"))}<select id="comparison-stage"><option value="">${esc(this._t("chooseStage"))}</option>${["seedling","vegetative","earlyFlower","lateFlower"].map(key => `<option value="${key}">${esc(this._t(key))}</option>`).join("")}</select></label></div>
+          <p id="profile-note"></p><p class="sub">${esc(this._t("referenceNote"))}</p></ha-card></div><div id="plan-comparison" class="comparison"></div>
+      </section>
       <section id="system" class="hidden"><h2>${esc(this._t("system"))}</h2><div id="connection"></div><p>${esc(this._t("systemNote"))}</p><button id="device-page">${esc(this._t("devicePage"))}</button></section>
       <dialog id="window-dialog" aria-labelledby="window-title"><header><h2 id="window-title">${esc(this._t("window"))}</h2><button id="close-dialog" aria-label="${esc(this._t("close"))}">×</button></header>
         <p>${esc(this._t("windowNote"))}</p><form id="window-form" novalidate><label>${esc(this._t("start"))}<input name="start" type="time" step="60" required></label>
@@ -83,6 +94,10 @@ class SpiderFarmerDashboard extends HTMLElement {
       </dialog></div>`;
     const root = this.shadowRoot;
     root.querySelectorAll("[data-page]").forEach(button => button.onclick = () => { this._page = button.dataset.page; this._showPage(); });
+    root.querySelector("#comparison-profile").value = this._comparisonProfile;
+    root.querySelector("#comparison-stage").value = this._comparisonStage;
+    root.querySelector("#comparison-profile").onchange = event => { this._comparisonProfile = event.target.value; this._updatePlantPlan(); };
+    root.querySelector("#comparison-stage").onchange = event => { this._comparisonStage = event.target.value; this._updatePlantPlan(); };
     root.querySelector("#edit-window").onclick = () => this._openWindow();
     root.querySelector("#close-dialog").onclick = root.querySelector("#cancel-dialog").onclick = () => { this._dialogOpen = false; root.querySelector("dialog").close(); };
     root.querySelector("dialog").oncancel = () => { this._dialogOpen = false; };
@@ -116,6 +131,7 @@ class SpiderFarmerDashboard extends HTMLElement {
     const root = this.shadowRoot;
     root.querySelector("#overview").classList.toggle("hidden", this._page !== "overview");
     root.querySelector("#system").classList.toggle("hidden", this._page !== "system");
+    root.querySelector("#plant-plan").classList.toggle("hidden", this._page !== "plant-plan");
     root.querySelectorAll("[data-page]").forEach(button => button.setAttribute("aria-current", button.dataset.page === this._page ? "page" : "false"));
   }
   _tile(key, name, extra = {}) { return { type: "tile", entity: this._config.entities[key], name, tap_action: { action: "more-info" }, icon_tap_action: { action: "more-info" }, ...extra }; }
@@ -153,6 +169,29 @@ class SpiderFarmerDashboard extends HTMLElement {
     const { start, end, brightness } = this._windowValues();
     this.shadowRoot.querySelector("#window-summary").textContent = validWindow(start,end,brightness) ? `${start.slice(0,5)} – ${end.slice(0,5)} · ${brightness} %` : this._t("noWindow");
     this._updateLightControl();
+    this._updatePlantPlan();
+  }
+  _updatePlantPlan() {
+    const root = this.shadowRoot;
+    if (!root.querySelector("#controller-plan")) return;
+    const plan = this._state("light")?.attributes.plant_plan;
+    const todayParts = new Intl.DateTimeFormat("en-US", { timeZone: this._hass.config?.time_zone || "UTC", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+    const part = type => todayParts.find(item => item.type === type)?.value;
+    const today = `${part("year")}-${part("month")}-${part("day")}`;
+    const active = currentControllerStage(plan, today);
+    root.querySelector("#controller-plan").innerHTML = !plan ? `<p>${esc(this._t("noPlan"))}</p>` :
+      `<p><strong>${esc(plan.enabled ? this._t("active") : this._t("inactive"))}</strong></p><p>${esc(this._t("currentStage"))}: <strong>${esc(plan.enabled ? active?.label || this._t("noCurrentStage") : this._t("inactiveStage"))}</strong></p>
+       <p>${esc(this._t("controllerMode"))}: ${esc(this._formatted("light_mode"))}</p><div class="sub">${esc(this._t("stageDates"))}</div>
+       ${(plan.stages || []).map(stage => `<div class="plan-stage">${esc(stage.label || this._t("unknownStage"))} · ${esc(stage.start_date || "?")} – ${esc(stage.end_date || "?")}</div>`).join("")}`;
+    root.querySelector("#profile-note").textContent = this._t(this._comparisonProfile === "auto" ? "autoNote" : "photoNote");
+    const holder = root.querySelector("#plan-comparison");
+    const targets = this._comparisonProfile === "auto" ? AUTO_TARGETS[this._comparisonStage] : null;
+    holder.innerHTML = targets ? ["temperature", "humidity", "ppfd"].map(key => {
+      const range = targets[key];
+      const unit = { temperature: "°C", humidity: "%", ppfd: "µmol/m²/s" }[key];
+      const status = key === "ppfd" && this._value("light") === "off" ? "lightOff" : compareReading(this._value(key), range);
+      return `<ha-card><div class="label">${esc(this._t(key))}</div><div class="reading">${esc(this._formatted(key))}</div><div class="sub">${esc(this._t("target"))}: ${range[0]}–${range[1]} ${unit}</div><p class="status ${status}">${esc(this._t(status))}</p></ha-card>`;
+    }).join("") : this._comparisonProfile === "photo" ? "" : `<ha-card><p>${esc(this._t("comparisonMissing"))}</p></ha-card>`;
   }
   _windowValues() {
     const window = this._state("light")?.attributes.daily_light_window;

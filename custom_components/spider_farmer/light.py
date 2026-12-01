@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import time
+from datetime import date, time
 from typing import Any
 
 from homeassistant.components.light import ATTR_BRIGHTNESS, ColorMode, LightEntity
@@ -13,8 +13,39 @@ from homeassistant.util.color import brightness_to_value, value_to_brightness
 from .const import MODE_MANUAL
 from .coordinator import SpiderFarmerConfigEntry, SpiderFarmerCoordinator
 from .entity import SpiderFarmerEntity, async_track_entities, light_schedule
+from .sfcloud.mqtt import config_at
 
 LEVEL_RANGE = (1, 100)
+
+
+def _plan_date(value: Any) -> str | None:
+    """Decode the observed packed YYYY/MM/DD controller date, if valid."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        return None
+    year, month, day = value >> 16, (value >> 8) & 255, value & 255
+    try:
+        return date(year, month, day).isoformat()
+    except ValueError:
+        return None
+
+
+def plant_plan_summary(state: Any) -> dict[str, Any] | None:
+    """Expose only read-only phase metadata, never a writable config block."""
+    plan = config_at(state.config, ["plan"])
+    if not plan:
+        return None
+    stages = []
+    for stage in plan.get("stage") or []:
+        if not isinstance(stage, dict):
+            continue
+        stages.append(
+            {
+                "label": stage.get("label") if isinstance(stage.get("label"), str) else None,
+                "start_date": _plan_date(stage.get("startDate")),
+                "end_date": _plan_date(stage.get("endDate")),
+            }
+        )
+    return {"enabled": plan.get("enabled") == 1, "stages": stages}
 
 
 async def async_setup_entry(
@@ -69,6 +100,7 @@ class SpiderFarmerLight(SpiderFarmerEntity, LightEntity):
         period = light_schedule(self.device_state)
         return {
             "mode_type": self.config("device", "light").get("modeType"),
+            "plant_plan": plant_plan_summary(self.device_state),
             "daily_light_window": {
                 "start_seconds": period.get("startTime"),
                 "end_seconds": period.get("endTime"),

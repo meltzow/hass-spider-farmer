@@ -1,0 +1,838 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Spider Farmer Cloud API — observed decoded payloads",
+    "version": "0.1.0",
+    "description": "Unofficial draft inferred from observed Android app traffic. This document describes the DECRYPTED logical payloads, not a directly executable plaintext HTTP contract. The v2 wire protocol uses AES-128-CBC/PKCS7 and Base64-encoded bodies; an encryption adapter is required. Use the companion wire OpenAPI for the transport representation. Only observed operations are included. Authentication, error cases, mandatory fields, ranges and additional device types have not been exhaustively tested. Field presence does not prove requiredness, so inferred object fields are not marked required. Schemas contain no real identifiers, outlet names, credentials or captured examples. Older capture records may have normalized nested JSON strings into objects; schemas based only on those records are explicitly provisional. MQTT operations are excluded."
+  },
+  "servers": [
+    {
+      "url": "https://api.spider-farmer.com"
+    }
+  ],
+  "paths": {
+    "/api/android/dr/getDeviceTHPData/v2": {
+      "post": {
+        "operationId": "dr_getDeviceTHPData_v2_post",
+        "summary": "getDeviceTHPData",
+        "tags": [
+          "dr"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SystemData"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dr_getDeviceTHPData_v2_post_Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Observed HTTP status. Also inspect the decoded body code; HTTP 200 alone does not establish application-level success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dr_getDeviceTHPData_v2_post_Response_200"
+                }
+              }
+            }
+          }
+        },
+        "x-observed-request-count": 4,
+        "x-observed-api-codes": [
+          "000"
+        ],
+        "x-schema-confidence": "observed",
+        "x-wire-format": "AES-128-CBC/PKCS7 encrypted, Base64-encoded body",
+        "x-observed-request-encodings": [
+          "aes-128-cbc-pkcs7-base64"
+        ],
+        "x-observed-response-encodings": [
+          "aes-128-cbc-pkcs7-base64"
+        ]
+      }
+    },
+    "/api/android/dua/getDeviceUpInfo/v2": {
+      "post": {
+        "operationId": "dua_getDeviceUpInfo_v2_post",
+        "summary": "Check controller firmware information",
+        "tags": [
+          "dua"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SystemData"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dua_getDeviceUpInfo_v2_post_Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Observed HTTP status. Also inspect the decoded body code; HTTP 200 alone does not establish application-level success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dua_getDeviceUpInfo_v2_post_Response_200"
+                }
+              }
+            }
+          }
+        },
+        "x-observed-request-count": 2,
+        "x-observed-api-codes": [
+          "000"
+        ],
+        "x-schema-confidence": "observed",
+        "x-wire-format": "AES-128-CBC/PKCS7 encrypted, Base64-encoded body",
+        "x-observed-request-encodings": [
+          "aes-128-cbc-pkcs7-base64"
+        ],
+        "x-observed-response-encodings": [
+          "aes-128-cbc-pkcs7-base64"
+        ]
+      }
+    },
+    "/api/android/dua/getUpRjDevice/v2": {
+      "post": {
+        "operationId": "dua_getUpRjDevice_v2_post",
+        "summary": "Check firmware information for RJ accessories",
+        "tags": [
+          "dua"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SystemData"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dua_getUpRjDevice_v2_post_Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Observed HTTP status. Also inspect the decoded body code; HTTP 200 alone does not establish application-level success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dua_getUpRjDevice_v2_post_Response_200"
+                }
+              }
+            }
+          }
+        },
+        "x-observed-request-count": 8,
+        "x-observed-api-codes": [
+          "000"
+        ],
+        "x-schema-confidence": "observed",
+        "x-wire-format": "AES-128-CBC/PKCS7 encrypted, Base64-encoded body",
+        "x-observed-request-encodings": [
+          "aes-128-cbc-pkcs7-base64"
+        ],
+        "x-observed-response-encodings": [
+          "aes-128-cbc-pkcs7-base64"
+        ]
+      }
+    },
+    "/api/android/psd/getPlantSysTemList/v2": {
+      "post": {
+        "operationId": "psd_getPlantSysTemList_v2_post",
+        "summary": "Read system planting templates",
+        "tags": [
+          "psd"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SystemData"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/psd_getPlantSysTemList_v2_post_Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Observed HTTP status. Also inspect the decoded body code; HTTP 200 alone does not establish application-level success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/psd_getPlantSysTemList_v2_post_Response_200"
+                }
+              }
+            }
+          }
+        },
+        "x-observed-request-count": 2,
+        "x-observed-api-codes": [
+          "000"
+        ],
+        "x-schema-confidence": "observed",
+        "x-wire-format": "AES-128-CBC/PKCS7 encrypted, Base64-encoded body",
+        "x-observed-request-encodings": [
+          "json-or-other"
+        ],
+        "x-observed-response-encodings": [
+          "aes-128-cbc-pkcs7-base64"
+        ]
+      }
+    },
+    "/api/android/udm/getSocketCustomizeName/v2": {
+      "post": {
+        "operationId": "udm_getSocketCustomizeName_v2_post",
+        "summary": "Read custom outlet names",
+        "tags": [
+          "udm"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SystemData"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/udm_getSocketCustomizeName_v2_post_Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Observed HTTP status. Also inspect the decoded body code; HTTP 200 alone does not establish application-level success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/udm_getSocketCustomizeName_v2_post_Response_200"
+                }
+              }
+            }
+          }
+        },
+        "x-observed-request-count": 3,
+        "x-observed-api-codes": [
+          "000"
+        ],
+        "x-schema-confidence": "observed",
+        "x-wire-format": "AES-128-CBC/PKCS7 encrypted, Base64-encoded body",
+        "x-observed-request-encodings": [
+          "aes-128-cbc-pkcs7-base64"
+        ],
+        "x-observed-response-encodings": [
+          "aes-128-cbc-pkcs7-base64"
+        ],
+        "description": "The observed SF-GGS-PS5 app request includes numeric deviceType=5 together with deviceSerialnum. An earlier request omitting deviceType returned code 000 with data=null. With the app request, data.chap1 through data.chap5 contained the custom names. The app displays outlet-number prefixes separately. Values for other device types are unverified."
+      }
+    },
+    "/api/android/udm/setSocketCustomizeName/v2": {
+      "post": {
+        "operationId": "udm_setSocketCustomizeName_v2_post",
+        "summary": "setSocketCustomizeName",
+        "tags": [
+          "udm"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SystemData"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/udm_setSocketCustomizeName_v2_post_Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Observed HTTP status. Also inspect the decoded body code; HTTP 200 alone does not establish application-level success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/udm_setSocketCustomizeName_v2_post_Response_200"
+                }
+              }
+            }
+          }
+        },
+        "x-observed-request-count": 1,
+        "x-observed-api-codes": [
+          "000"
+        ],
+        "x-schema-confidence": "observed",
+        "x-wire-format": "AES-128-CBC/PKCS7 encrypted, Base64-encoded body",
+        "x-observed-request-encodings": [
+          "aes-128-cbc-pkcs7-base64"
+        ],
+        "x-observed-response-encodings": [
+          "aes-128-cbc-pkcs7-base64"
+        ]
+      }
+    },
+    "/api/android/userPlanting/getTemplateList/v2": {
+      "post": {
+        "operationId": "userPlanting_getTemplateList_v2_post",
+        "summary": "Read account planting templates",
+        "tags": [
+          "userPlanting"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SystemData"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/userPlanting_getTemplateList_v2_post_Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Observed HTTP status. Also inspect the decoded body code; HTTP 200 alone does not establish application-level success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/userPlanting_getTemplateList_v2_post_Response_200"
+                }
+              }
+            }
+          }
+        },
+        "x-observed-request-count": 2,
+        "x-observed-api-codes": [
+          "000"
+        ],
+        "x-schema-confidence": "observed",
+        "x-wire-format": "AES-128-CBC/PKCS7 encrypted, Base64-encoded body",
+        "x-observed-request-encodings": [
+          "json-or-other"
+        ],
+        "x-observed-response-encodings": [
+          "aes-128-cbc-pkcs7-base64"
+        ]
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "SystemData": {
+        "name": "systemdata",
+        "in": "header",
+        "required": false,
+        "description": "Observed JSON metadata header containing the current session token and app metadata. Its values are omitted. Authentication requirements per operation have not been independently tested.",
+        "schema": {
+          "type": "string",
+          "contentMediaType": "application/json"
+        }
+      }
+    },
+    "securitySchemes": {
+      "SpiderFarmerSession": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "systemdata",
+        "description": "The value is a JSON metadata object containing token; it is not a plain token or Bearer header. Defined for documentation; not asserted as a verified requirement for every operation."
+      }
+    },
+    "schemas": {
+      "dr_getDeviceTHPData_v2_post_Request": {
+        "type": "object",
+        "properties": {
+          "deviceSerialnum": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string"
+          },
+          "roomId": {
+            "type": "string"
+          }
+        }
+      },
+      "dr_getDeviceTHPData_v2_post_Response_200": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "subCode": {
+            "type": "null",
+            "description": "Only null observed; other possible values are unknown."
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "deviceSerialnum": {
+                  "type": "string"
+                },
+                "tempUnit": {
+                  "type": "string"
+                },
+                "temp": {
+                  "type": "string"
+                },
+                "humi": {
+                  "type": "string"
+                },
+                "vpd": {
+                  "type": "string"
+                },
+                "tempF": {
+                  "type": "string"
+                },
+                "co2": {
+                  "type": "null",
+                  "description": "Only null observed; other possible values are unknown."
+                },
+                "tempSoilF": {
+                  "type": "string"
+                },
+                "tempSoil": {
+                  "type": "string"
+                },
+                "humiSoil": {
+                  "type": "string"
+                },
+                "ecSoil": {
+                  "type": "string"
+                },
+                "tempUnitSoil": {
+                  "type": "string"
+                },
+                "ppfd": {
+                  "type": "null",
+                  "description": "Only null observed; other possible values are unknown."
+                },
+                "addTime": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "enData": {
+            "description": "Sensitive value redacted; its type has not been inferred."
+          }
+        }
+      },
+      "dua_getDeviceUpInfo_v2_post_Request": {
+        "type": "object",
+        "properties": {
+          "deviceSerialnum": {
+            "type": "string"
+          }
+        }
+      },
+      "dua_getDeviceUpInfo_v2_post_Response_200": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "subCode": {
+            "type": "null",
+            "description": "Only null observed; other possible values are unknown."
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "deviceSerialnum": {
+                "type": "string"
+              },
+              "ver": {
+                "type": "string"
+              },
+              "len": {
+                "type": "string"
+              },
+              "md5": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "updateInfo": {
+                "type": "string"
+              }
+            }
+          },
+          "enData": {
+            "description": "Sensitive value redacted; its type has not been inferred."
+          }
+        }
+      },
+      "dua_getUpRjDevice_v2_post_Request": {
+        "type": "object",
+        "properties": {
+          "argsList": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rjDeviceTypeCode": {
+                  "type": "integer"
+                },
+                "rjFwVersion": {
+                  "type": "string"
+                },
+                "rjHwVersion": {
+                  "type": "string"
+                },
+                "deviceSerialnum": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "dua_getUpRjDevice_v2_post_Response_200": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "subCode": {
+            "type": "null",
+            "description": "Only null observed; other possible values are unknown."
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rjDeviceTypeCode": {
+                  "type": "integer"
+                },
+                "rjFwVersion": {
+                  "type": "string"
+                },
+                "rjHwVersion": {
+                  "type": "string"
+                },
+                "deviceSerialnum": {
+                  "type": "string"
+                },
+                "needUp": {
+                  "type": "boolean"
+                },
+                "upRjFwVersionUrl": {
+                  "type": "null",
+                  "description": "Only null observed; other possible values are unknown."
+                },
+                "upRjFwVersionNum": {
+                  "type": "null",
+                  "description": "Only null observed; other possible values are unknown."
+                },
+                "upRjFwVersionDesc": {
+                  "type": "null",
+                  "description": "Only null observed; other possible values are unknown."
+                }
+              }
+            }
+          },
+          "enData": {
+            "description": "Sensitive value redacted; its type has not been inferred."
+          }
+        }
+      },
+      "psd_getPlantSysTemList_v2_post_Request": {
+        "type": "null",
+        "description": "Only null observed; other possible values are unknown."
+      },
+      "psd_getPlantSysTemList_v2_post_Response_200": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "subCode": {
+            "type": "null",
+            "description": "Only null observed; other possible values are unknown."
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "userId": {
+                  "type": "integer"
+                },
+                "stageName": {
+                  "type": "string"
+                },
+                "stageEnvironmentJson": {
+                  "type": "string"
+                },
+                "stageLightJson": {
+                  "type": "string"
+                },
+                "isDelete": {
+                  "type": "integer"
+                },
+                "addTime": {
+                  "type": "string"
+                },
+                "updateTime": {
+                  "type": "string"
+                },
+                "stageLightJson2": {
+                  "type": "string"
+                },
+                "isIndustry": {
+                  "type": "integer"
+                },
+                "planType": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "enData": {
+            "description": "Sensitive value redacted; its type has not been inferred."
+          }
+        }
+      },
+      "udm_getSocketCustomizeName_v2_post_Request": {
+        "type": "object",
+        "properties": {
+          "deviceType": {
+            "type": "integer",
+            "description": "Numeric device type; 5 observed for SF-GGS-PS5. Other values are unverified.",
+            "examples": [
+              5
+            ]
+          },
+          "deviceSerialnum": {
+            "type": "string"
+          }
+        }
+      },
+      "udm_getSocketCustomizeName_v2_post_Response_200": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "subCode": {
+            "type": "null",
+            "description": "Only null observed; other possible values are unknown."
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "deviceSerialnum": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "integer"
+              },
+              "chap1": {
+                "type": "string",
+                "description": "Custom name of outlet 1; null observed for unused outlets."
+              },
+              "chap2": {
+                "type": "string",
+                "description": "Custom name of outlet 2; null observed for unused outlets."
+              },
+              "chap3": {
+                "type": "string",
+                "description": "Custom name of outlet 3; null observed for unused outlets."
+              },
+              "chap4": {
+                "type": "string",
+                "description": "Custom name of outlet 4; null observed for unused outlets."
+              },
+              "chap5": {
+                "type": "string",
+                "description": "Custom name of outlet 5; null observed for unused outlets."
+              },
+              "chap6": {
+                "type": "null",
+                "description": "Custom name of outlet 6; null observed for unused outlets."
+              },
+              "chap7": {
+                "type": "null",
+                "description": "Custom name of outlet 7; null observed for unused outlets."
+              },
+              "chap8": {
+                "type": "null",
+                "description": "Custom name of outlet 8; null observed for unused outlets."
+              },
+              "chap9": {
+                "type": "null",
+                "description": "Custom name of outlet 9; null observed for unused outlets."
+              },
+              "chap10": {
+                "type": "null",
+                "description": "Custom name of outlet 10; null observed for unused outlets."
+              },
+              "deviceType": {
+                "type": "string"
+              },
+              "isDelete": {
+                "type": "integer"
+              },
+              "addTime": {
+                "type": "string"
+              },
+              "updateTime": {
+                "type": "string"
+              }
+            }
+          },
+          "enData": {
+            "description": "Sensitive value redacted; its type has not been inferred."
+          }
+        }
+      },
+      "udm_setSocketCustomizeName_v2_post_Request": {
+        "type": "object",
+        "properties": {
+          "deviceType": {
+            "type": "integer"
+          },
+          "deviceSerialnum": {
+            "type": "string"
+          },
+          "chap1": {
+            "type": "string"
+          }
+        }
+      },
+      "udm_setSocketCustomizeName_v2_post_Response_200": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "subCode": {
+            "type": "null",
+            "description": "Only null observed; other possible values are unknown."
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "null",
+            "description": "Only null observed; other possible values are unknown."
+          },
+          "enData": {
+            "description": "Sensitive value redacted; its type has not been inferred."
+          }
+        }
+      },
+      "userPlanting_getTemplateList_v2_post_Request": {
+        "type": "null",
+        "description": "Only null observed; other possible values are unknown."
+      },
+      "userPlanting_getTemplateList_v2_post_Response_200": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "subCode": {
+            "type": "null",
+            "description": "Only null observed; other possible values are unknown."
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "stageName": {
+                  "type": "string"
+                },
+                "isIndustry": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "enData": {
+            "description": "Sensitive value redacted; its type has not been inferred."
+          }
+        }
+      }
+    }
+  },
+  "x-observation-summary": {
+    "httpRequests": 22,
+    "operations": 7
+  },
+  "x-transport-adapter": "AES-128-CBC with PKCS7 padding, then Base64; see upstream sfcloud/crypto.py."
+}

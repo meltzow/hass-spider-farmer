@@ -11,6 +11,10 @@ Spider Farmer cloud – the same REST API and MQTT broker the official app uses.
 This development fork adds to upstream 0.1.0. See [CHANGELOG.md](CHANGELOG.md)
 for the improvements, validation and current limits.
 
+For new plant-plan work, see the [read-only dashboard concept](docs/plant-plan.md)
+and the [observed OpenAPI/AsyncAPI reference](protocol/README.md). These
+unofficial specifications are documentation, not integration runtime code.
+
 ## Features
 
 | Entity | What |
