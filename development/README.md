@@ -69,9 +69,9 @@ code, including the embedded protocol library; it does not measure scripts,
 test code, or physical hardware behavior. Passing coverage is not proof of
 app feature parity. No minimum coverage threshold is enforced yet.
 
-Measured on 2026-12-01 with the pinned test environment: 61 tests passed,
-1,032/1,123 statements covered (91.9%), and 127/184 branches covered (69.0%).
-Coverage.py's combined line/branch score is 88.7%. The outlet-name parser,
+Measured on 2026-12-01 with the pinned test environment: 71 tests passed,
+1,040/1,129 statements covered (92.1%), and 133/188 branches covered (70.7%).
+Coverage.py's combined line/branch score is 89.1%. The outlet-name parser,
 text entities and refresh button each reach 100%; alias-related failure paths
 in the shared coordinator remain partly uncovered. Other gaps include MQTT
 reconnects, timeouts and some actuator/error paths. The four command-runner tests
@@ -82,6 +82,44 @@ of the Python coverage percentage.
 For GitHub CI, use the same setup, lint and coverage commands and upload the
 coverage reports as an artifact. HACS and hassfest validation are separate CI jobs.
 `./do format` applies Python formatting; `./do help` lists all commands.
+
+## Diagnosing fan state and entity names
+
+`./do debug --seconds 30` opens a separate MQTT connection using only the isolated
+lab's stored credentials. It sends status/configuration read requests, observes
+actuator reports for the specified interval and disconnects. It performs no REST
+login, power commands or configuration writes. Only numeric on/level/modeType
+values are printed; account identifiers, aliases and raw messages are omitted.
+Run it after configuring Spider Farmer in the lab. `./do logs --tail=100` also
+shows Home Assistant's logs; those general logs are not automatically redacted.
+
+The PS5 can report automatic-mode fan status with `level` but no `on` field.
+The fan entities use that speed as a fallback (0 = off, positive = on), while
+honoring an explicit `on` field. Missing both remains unknown; configuration
+setpoints are not used to invent an actual running state.
+
+Entity names use Home Assistant's **system language** when loaded, not a separate
+language selector per sensor. German and English translations are included;
+humidity is `Luftfeuchtigkeit` in German. Change HA's system language and reload
+the integration/restart the lab to update generated names. Existing entity IDs
+and explicit local name overrides are retained. The frontend profile language
+alone does not translate these generated backend entity names per viewer.
+
+## Light modes: current limits
+
+`Time window` controls lighting hours; the existing entities edit the first
+`timePeriod` entry (on/off times, target brightness, sunrise/sunset duration).
+They are created only if that entry exists in the controller's configuration
+when the integration loads. If no period is returned, the integration currently
+cannot create one through its UI. After creating a period in the official app,
+reload the integration to discover the corresponding controls.
+
+`PPFD` is photosynthetic photon flux density in µmol/m²/s, not lighting hours.
+The integration exposes the PPFD mode selector but not a full editor for PPFD
+targets/periods or minimum/maximum brightness. Configure those settings in the
+official app for now. A recorded protocol field alone does not establish a safe,
+complete write contract. A PPFD measurement is shown only when the controller
+reports it; do not assume every connected setup has a PPFD sensor.
 
 Use `./do` rather than bare `do`: `do` is a reserved word in Bash. No global
 installation or shell configuration is needed. A Makefile or justfile would

@@ -16,6 +16,7 @@ Usage: ./do <command> [arguments]
   restart     Reload integration Python by restarting the lab
   logs        Follow lab logs (Ctrl+C exits logs only)
   status      Show lab container status
+  debug       Observe redacted MQTT actuator status for 30s (read-only)
   tests       Run library AND Home Assistant tests; forward pytest arguments
   coverage    Run all tests with branch coverage; write HTML/XML/JSON reports
   lint        Check Python lint and formatting
@@ -72,6 +73,10 @@ case "$command" in
     restart) compose restart homeassistant "$@" ;;
     logs) compose logs --follow "$@" ;;
     status) compose ps --all "$@" ;;
+    debug)
+        require_env
+        exec "$TASK_PYTHON" scripts/debug_lab.py "$@"
+        ;;
     tests)
         require_env
         exec "$TASK_PYTHON" -m pytest "$@"

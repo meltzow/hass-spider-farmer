@@ -69,6 +69,18 @@
       }
     },
     "sensor": {
+      "temperature": {
+        "name": "Lufttemperatur"
+      },
+      "humidity": {
+        "name": "Luftfeuchtigkeit"
+      },
+      "co2": {
+        "name": "Kohlendioxid"
+      },
+      "wifi_signal": {
+        "name": "WLAN-Signalstärke"
+      },
       "vpd": {
         "name": "VPD"
       },

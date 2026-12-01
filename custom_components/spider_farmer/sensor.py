@@ -59,6 +59,7 @@ def _light_hours(state: DeviceState) -> float | None:
 SENSORS: tuple[SpiderFarmerSensorDescription, ...] = (
     SpiderFarmerSensorDescription(
         key="temperature",
+        translation_key="temperature",
         climate_key="temp",
         value_fn=_climate("temp"),
         device_class=SensorDeviceClass.TEMPERATURE,
@@ -67,6 +68,7 @@ SENSORS: tuple[SpiderFarmerSensorDescription, ...] = (
     ),
     SpiderFarmerSensorDescription(
         key="humidity",
+        translation_key="humidity",
         climate_key="humi",
         value_fn=_climate("humi"),
         device_class=SensorDeviceClass.HUMIDITY,
@@ -93,6 +95,7 @@ SENSORS: tuple[SpiderFarmerSensorDescription, ...] = (
     ),
     SpiderFarmerSensorDescription(
         key="co2",
+        translation_key="co2",
         climate_key="co2",
         value_fn=_climate("co2"),
         device_class=SensorDeviceClass.CO2,
@@ -138,6 +141,7 @@ SENSORS: tuple[SpiderFarmerSensorDescription, ...] = (
     ),
     SpiderFarmerSensorDescription(
         key="wifi_signal",
+        translation_key="wifi_signal",
         value_fn=lambda state: (_sys(state).get("wifi") or {}).get("rssi"),
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
         native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,

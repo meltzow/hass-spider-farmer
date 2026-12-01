@@ -69,6 +69,18 @@
       }
     },
     "sensor": {
+      "temperature": {
+        "name": "Temperature"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "co2": {
+        "name": "Carbon dioxide"
+      },
+      "wifi_signal": {
+        "name": "Wi-Fi signal strength"
+      },
       "vpd": {
         "name": "VPD"
       },

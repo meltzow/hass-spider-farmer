@@ -45,8 +45,16 @@ class _SpiderFarmerFan(SpiderFarmerEntity, FanEntity):
 
     @property
     def is_on(self) -> bool | None:
-        on = self.live(self._component).get("on")
-        return None if on is None else on == 1
+        status = self.live(self._component)
+        on = status.get("on")
+        if on is not None:
+            return on == 1 if on in (0, 1) else None
+        # PS5 automatic mode also reports {modeType: 13, level: 0} without
+        # an on field. Use the actual speed, never the stored manual setpoint.
+        level = status.get("level")
+        if isinstance(level, (int, float)) and math.isfinite(level) and level >= 0:
+            return level > 0
+        return None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
