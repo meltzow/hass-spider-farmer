@@ -10,7 +10,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import SpiderFarmerConfigEntry, SpiderFarmerCoordinator
-from .entity import SpiderFarmerEntity
+from .entity import SpiderFarmerEntity, async_track_entities
 
 OUTLETS = ("O1", "O2", "O3", "O4", "O5")
 
@@ -21,11 +21,15 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities(
-        SpiderFarmerOutlet(coordinator, serial, outlet)
-        for serial, state in coordinator.mqtt.states.items()
-        for outlet in OUTLETS
-        if outlet in ((state.dev or {}).get("outlet") or {})
+    async_track_entities(
+        entry,
+        async_add_entities,
+        lambda: (
+            SpiderFarmerOutlet(coordinator, serial, outlet)
+            for serial, state in coordinator.mqtt.states.items()
+            for outlet in OUTLETS
+            if outlet in ((state.dev or {}).get("outlet") or {})
+        ),
     )
 
 
@@ -33,6 +37,7 @@ class SpiderFarmerOutlet(SpiderFarmerEntity, SwitchEntity):
     """One outlet. Switching sends `mOnOff` like the app's manual control."""
 
     _attr_device_class = SwitchDeviceClass.OUTLET
+    _live_component = "outlet"
     _attr_translation_key = "outlet"
 
     def __init__(self, coordinator: SpiderFarmerCoordinator, serial: str, outlet: str) -> None:

@@ -12,7 +12,7 @@ from homeassistant.util.color import brightness_to_value, value_to_brightness
 
 from .const import MODE_MANUAL
 from .coordinator import SpiderFarmerConfigEntry, SpiderFarmerCoordinator
-from .entity import SpiderFarmerEntity
+from .entity import SpiderFarmerEntity, async_track_entities
 
 LEVEL_RANGE = (1, 100)
 
@@ -23,10 +23,14 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities(
-        SpiderFarmerLight(coordinator, serial)
-        for serial, state in coordinator.mqtt.states.items()
-        if "light" in (state.dev or {})
+    async_track_entities(
+        entry,
+        async_add_entities,
+        lambda: (
+            SpiderFarmerLight(coordinator, serial)
+            for serial, state in coordinator.mqtt.states.items()
+            if "light" in (state.dev or {})
+        ),
     )
 
 
@@ -39,6 +43,7 @@ class SpiderFarmerLight(SpiderFarmerEntity, LightEntity):
     """
 
     _attr_translation_key = "light"
+    _live_component = "light"
     _attr_color_mode = ColorMode.BRIGHTNESS
     _attr_supported_color_modes = {ColorMode.BRIGHTNESS}
 

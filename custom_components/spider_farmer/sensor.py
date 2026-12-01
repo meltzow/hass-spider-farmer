@@ -27,7 +27,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import SpiderFarmerConfigEntry, SpiderFarmerCoordinator
-from .entity import SpiderFarmerEntity, light_schedule
+from .entity import SpiderFarmerEntity, async_track_entities, light_schedule
 from .sfcloud import DeviceState
 
 
@@ -169,25 +169,27 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    entities = []
-    for serial, state in coordinator.mqtt.states.items():
-        reported = (state.dev or {}).get("sensor") or {}
-        entities.extend(
-            SpiderFarmerSensor(coordinator, serial, description)
-            for description in SENSORS
-            if (description.climate_key is None or description.climate_key in reported)
-            and (description.exists_fn is None or description.exists_fn(state))
-        )
-        # Individual soil probes; with a single probe they equal the averages above.
-        probes = soil_probes(state)
-        if len(probes) > 1:
-            entities.extend(
-                SpiderFarmerProbeSensor(coordinator, serial, probe_id, description)
-                for probe_id, values in probes.items()
-                for description in PROBE_SENSORS
-                if description.climate_key in values
+
+    def discover():
+        for serial, state in coordinator.mqtt.states.items():
+            reported = (state.dev or {}).get("sensor") or {}
+            yield from (
+                SpiderFarmerSensor(coordinator, serial, description)
+                for description in SENSORS
+                if (description.climate_key is None or description.climate_key in reported)
+                and (description.exists_fn is None or description.exists_fn(state))
             )
-    async_add_entities(entities)
+            # A later report may introduce additional soil probes too.
+            probes = soil_probes(state)
+            if len(probes) > 1:
+                yield from (
+                    SpiderFarmerProbeSensor(coordinator, serial, probe_id, description)
+                    for probe_id, values in probes.items()
+                    for description in PROBE_SENSORS
+                    if description.climate_key in values
+                )
+
+    async_track_entities(entry, async_add_entities, discover)
 
 
 def soil_probes(state: DeviceState) -> dict[str, dict[str, Any]]:
@@ -218,6 +220,7 @@ class SpiderFarmerSensor(SpiderFarmerEntity, SensorEntity):
     ) -> None:
         super().__init__(coordinator, serial, description.key)
         self.entity_description = description
+        self._live_component = "sensor" if description.climate_key else None
 
     @property
     def native_value(self) -> Any:
@@ -228,6 +231,7 @@ class SpiderFarmerProbeSensor(SpiderFarmerEntity, SensorEntity):
     """One value of one soil probe."""
 
     entity_description: SpiderFarmerSensorDescription
+    _live_component = "sensors"
 
     def __init__(
         self,

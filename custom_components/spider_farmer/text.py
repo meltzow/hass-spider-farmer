@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import SpiderFarmerConfigEntry, SpiderFarmerCoordinator
-from .entity import SpiderFarmerEntity
+from .entity import SpiderFarmerEntity, async_track_entities
 from .sfcloud.outlet_names import outlet_device_type
 
 
@@ -18,12 +18,16 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities(
-        SpiderFarmerOutletName(coordinator, serial, outlet)
-        for serial, device in coordinator.devices.items()
-        if outlet_device_type(device.product_type) is not None
-        for outlet in ("O1", "O2", "O3", "O4", "O5")
-        if outlet in ((coordinator.mqtt.states[serial].dev or {}).get("outlet") or {})
+    async_track_entities(
+        entry,
+        async_add_entities,
+        lambda: (
+            SpiderFarmerOutletName(coordinator, serial, outlet)
+            for serial, device in coordinator.devices.items()
+            if outlet_device_type(device.product_type) is not None
+            for outlet in ("O1", "O2", "O3", "O4", "O5")
+            if outlet in ((coordinator.mqtt.states[serial].dev or {}).get("outlet") or {})
+        ),
     )
 
 

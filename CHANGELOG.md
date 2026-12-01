@@ -30,6 +30,14 @@ is prepared.
 
 ### Fixed
 
+- Sensors and controls reported after startup are now discovered without a
+  restart, retaining existing entity IDs and explicit name overrides. Discovery
+  listeners are removed on unload and repeated reports do not create duplicates.
+- Partial device reports preserve unrelated component blocks. A supplied block
+  replaces its previous snapshot, so explicit null/empty values clear old data
+  and a level-only fan report cannot inherit a stale on flag. Live values become
+  unavailable after 120 seconds without a report for their component, even if
+  the controller keeps sending other messages. Error replies do not refresh age.
 - Schedule edits build their patch from a confirmed fresh configuration read;
   changing individual schedule fields before initialization raises a clear error.
 - Automatic-mode fan reports with `level` but no `on` no longer produce an
@@ -41,12 +49,15 @@ is prepared.
 
 ### Validation and limitations
 
-- 82 automated tests passed on 2026-12-01: 92.6% statement coverage and 73.0%
+- 88 automated tests passed on 2026-12-01: 92.9% statement coverage and 75.5%
   branch coverage for integration code. Test framework: HA 2026.10.4.
 - Alias rename/readback/restore was accepted against a real PS5 in the isolated
   HA 2026.11.1 lab on 2026-11-16. The fan-state correction was checked against
   real level-only reports in the lab on 2026-12-01. These observations do not
   establish physical actuator acceptance for every control.
+- After the late-discovery fix, a lab restart on 2026-12-01 restored live
+  temperature, humidity, VPD and soil readings under their existing entity IDs.
+  No power or lighting-plan command was issued during this acceptance check.
 - The new daily-window action passed simulated creation/update, overnight,
   invalid-input, fresh-read and complex-plan protection tests. It has not yet
   been executed against the real controller; no live light plan was changed

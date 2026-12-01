@@ -121,6 +121,8 @@ class SpiderFarmerCoordinator(DataUpdateCoordinator[dict[str, DeviceState]]):
             if serial is None:
                 _LOGGER.debug("Account message: %s", msg)
             return
+        if msg.get("code", 200) not in (200, "200") or not isinstance(msg.get("data"), dict):
+            return
         now = time.monotonic()
         self._last_seen[serial] = now
         if now - self._config_requested.get(serial, now) > CONFIG_REFRESH_SECONDS:
@@ -232,6 +234,11 @@ class SpiderFarmerCoordinator(DataUpdateCoordinator[dict[str, DeviceState]]):
             and last is not None
             and time.monotonic() - last < OFFLINE_AFTER_SECONDS
         )
+
+    def is_component_fresh(self, serial: str, component: str) -> bool:
+        """Unrelated pushes must not keep an old measurement looking current."""
+        updated = self.mqtt.states[serial].dev_updated.get(component)
+        return updated is not None and time.monotonic() - updated < OFFLINE_AFTER_SECONDS
 
     def _names_api(self, serial: str) -> tuple[SpiderFarmerApi, int]:
         device_type = outlet_device_type(self.devices[serial].product_type)

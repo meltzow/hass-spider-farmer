@@ -69,9 +69,9 @@ code, including the embedded protocol library; it does not measure scripts,
 test code, or physical hardware behavior. Passing coverage is not proof of
 app feature parity. No minimum coverage threshold is enforced yet.
 
-Measured on 2026-12-01 with the pinned test environment: 82 tests passed,
-1,089/1,176 statements covered (92.6%), and 149/204 branches covered (73.0%).
-Coverage.py's combined line/branch score is 89.7%. The outlet-name parser,
+Measured on 2026-12-01 with the pinned test environment: 88 tests passed,
+1,120/1,206 statements covered (92.9%), and 160/212 branches covered (75.5%).
+Coverage.py's combined line/branch score is 90.3%. The outlet-name parser,
 text entities and refresh button each reach 100%; alias-related failure paths
 in the shared coordinator remain partly uncovered. Other gaps include MQTT
 reconnects, timeouts and some actuator/error paths. The four command-runner tests
@@ -97,6 +97,16 @@ The PS5 can report automatic-mode fan status with `level` but no `on` field.
 The fan entities use that speed as a fallback (0 = off, positive = on), while
 honoring an explicit `on` field. Missing both remains unknown; configuration
 setpoints are not used to invent an actual running state.
+
+Startup reports need not include all sensors and actuators. Each platform tracks
+new capabilities as status arrives and registers them once; existing registry IDs
+and user name overrides survive a reload. Partial `getDevSta` reports update the
+supplied top-level component snapshots, preserving unrelated components. Nested
+blocks are not deep-merged: explicit null/empty blocks clear old values and an
+omitted `on` inside a new fan block does not reuse an old on flag. Live sensor,
+probe, light, fan and outlet state is unavailable after 120 seconds without its
+own component report; other MQTT traffic cannot make that cached value fresh.
+Configuration controls and computed light-window duration are not live readings.
 
 Entity names use Home Assistant's **system language** when loaded, not a separate
 language selector per sensor. German and English translations are included;

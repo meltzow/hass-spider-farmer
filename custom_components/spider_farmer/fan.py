@@ -14,7 +14,7 @@ from homeassistant.util.percentage import (
 )
 
 from .coordinator import SpiderFarmerConfigEntry, SpiderFarmerCoordinator
-from .entity import SpiderFarmerEntity
+from .entity import SpiderFarmerEntity, async_track_entities
 
 CIRCULATION_LEVELS = (1, 10)
 DEFAULT_SHAKE_LEVEL = 5
@@ -26,14 +26,16 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    entities: list[FanEntity] = []
-    for serial, state in coordinator.mqtt.states.items():
-        dev = state.dev or {}
-        if "blower" in dev:
-            entities.append(SpiderFarmerBlower(coordinator, serial))
-        if "fan" in dev:
-            entities.append(SpiderFarmerCirculationFan(coordinator, serial))
-    async_add_entities(entities)
+
+    def discover():
+        for serial, state in coordinator.mqtt.states.items():
+            dev = state.dev or {}
+            if "blower" in dev:
+                yield SpiderFarmerBlower(coordinator, serial)
+            if "fan" in dev:
+                yield SpiderFarmerCirculationFan(coordinator, serial)
+
+    async_track_entities(entry, async_add_entities, discover)
 
 
 class _SpiderFarmerFan(SpiderFarmerEntity, FanEntity):
@@ -42,6 +44,7 @@ class _SpiderFarmerFan(SpiderFarmerEntity, FanEntity):
     def __init__(self, coordinator: SpiderFarmerCoordinator, serial: str) -> None:
         super().__init__(coordinator, serial, self._component)
         self._attr_translation_key = self._component
+        self._live_component = self._component
 
     @property
     def is_on(self) -> bool | None:
