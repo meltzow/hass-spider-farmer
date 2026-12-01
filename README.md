@@ -100,6 +100,18 @@ more complex plans remain in the official app. It is not a PPFD editor. The acti
 is tested with simulated devices; physical acceptance of the new schedule write
 is still pending. No new schedule is activated automatically on installation.
 
+## Accessory firmware versions
+
+Open **Settings → Devices & services → Spider Farmer → your controller**. The
+controller's own software and hardware versions are in its device information.
+Firmware versions reported by attached RJ accessories appear as read-only
+diagnostic sensors on the same device page. Each sensor also shows the accessory's
+hardware version and RJ type code in its details. The integration requests these
+values over MQTT at startup; it does not start a firmware upgrade. Accessory model
+names are translated for the three observed PS5 type codes. Other type codes use
+their RJ code as a fallback. The name mapping is based on the app's display order
+and a matching live PS5 response; it has not been checked on other setups.
+
 ## Support
 
 If you find this integration useful, you can support its development:

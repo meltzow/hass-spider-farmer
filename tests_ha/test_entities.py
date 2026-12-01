@@ -49,6 +49,58 @@ async def test_sensors(
     assert hass.states.get("sensor.tent_carbon_dioxide") is None
 
 
+async def test_accessory_firmware_appears_in_device_diagnostics_after_late_report(
+    hass: HomeAssistant, config_entry: MockConfigEntry, broker: list[FakeBroker]
+) -> None:
+    await _setup(hass, config_entry)
+    assert any(msg["method"] == "getGGSDev" for msg in broker[0].published)
+    registry = er.async_get(hass)
+    accessory = {"typeCode": 43521, "devID": "SOIL1", "fwVersion": "2.2", "hwVersion": "2.0"}
+    broker[0].reply(
+        "getGGSDev",
+        {
+            "list": [
+                {"typeCode": 43522, "devID": "CLIMATE1", "fwVersion": "2.1"},
+                {"typeCode": 43535, "devID": "ADAPTER1", "fwVersion": "2.1"},
+                accessory,
+                {"typeCode": 49999, "devID": "OTHER1", "fwVersion": "1.0"},
+            ]
+        },
+    )
+    await hass.async_block_till_done()
+
+    for type_code, device_id, name in (
+        (43522, "CLIMATE1", "Temperature and humidity sensor firmware"),
+        (43535, "ADAPTER1", "2-in-1 adapter firmware"),
+        (43521, "SOIL1", "Soil sensor firmware"),
+        (49999, "OTHER1", "RJ 0xC34F firmware"),
+    ):
+        found = registry.async_get_entity_id(
+            "sensor", "spider_farmer", f"{SERIAL}_accessory_{type_code:04x}_{device_id}_firmware"
+        )
+        assert found is not None
+        assert hass.states.get(found).attributes["friendly_name"] == f"Tent {name}"
+
+    entity_id = registry.async_get_entity_id(
+        "sensor", "spider_farmer", f"{SERIAL}_accessory_aa01_SOIL1_firmware"
+    )
+    assert entity_id is not None
+    entry = registry.async_get(entity_id)
+    assert entry.entity_category.value == "diagnostic"
+    assert entry.device_id == registry.async_get("sensor.tent_temperature").device_id
+    assert hass.states.get(entity_id).state == "2.2"
+    assert hass.states.get(entity_id).attributes["type_code"] == "0xAA01"
+    assert hass.states.get(entity_id).attributes["hardware_version"] == "2.0"
+
+    broker[0].reply("getGGSDev", {"list": [{**accessory, "fwVersion": "2.3"}]})
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == "2.3"
+    broker[0].reply("getGGSDev", {"list": []})
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == "unavailable"
+    assert broker[0].commands == []
+
+
 async def test_controls_state(
     hass: HomeAssistant, config_entry: MockConfigEntry, broker: list[FakeBroker]
 ) -> None:
@@ -93,11 +145,19 @@ async def test_german_entity_names(
 ) -> None:
     hass.config.language = "de"
     await _setup(hass, config_entry)
+    broker[0].reply(
+        "getGGSDev", {"list": [{"typeCode": 43521, "devID": "SOIL1", "fwVersion": "2.2"}]}
+    )
+    await hass.async_block_till_done()
     registry = er.async_get(hass)
     humidity = registry.async_get_entity_id("sensor", "spider_farmer", f"{SERIAL}_humidity")
     temperature = registry.async_get_entity_id("sensor", "spider_farmer", f"{SERIAL}_temperature")
     fan = registry.async_get_entity_id("fan", "spider_farmer", f"{SERIAL}_fan")
     assert hass.states.get(humidity).attributes["friendly_name"] == "Tent Luftfeuchtigkeit"
+    firmware = registry.async_get_entity_id(
+        "sensor", "spider_farmer", f"{SERIAL}_accessory_aa01_SOIL1_firmware"
+    )
+    assert hass.states.get(firmware).attributes["friendly_name"] == "Tent Firmware Bodensensor"
     assert hass.states.get(temperature).attributes["friendly_name"] == "Tent Lufttemperatur"
     assert hass.states.get(fan).attributes["friendly_name"] == "Tent Umluft"
 
@@ -261,12 +321,18 @@ async def test_diagnostics_are_redacted(
     from .conftest import EMAIL, SERIAL
 
     await _setup(hass, config_entry)
+    broker[0].reply(
+        "getGGSDev",
+        {"list": [{"typeCode": 43521, "devID": "PRIVATE_PROBE_ID", "fwVersion": "2.2"}]},
+    )
     result = await async_get_config_entry_diagnostics(hass, config_entry)
 
     text = str(result)
     assert SERIAL not in text
     assert EMAIL not in text
     assert "secret" not in text
+    assert "PRIVATE_PROBE_ID" not in text
+    assert result["devices"]["device_1"]["state"]["accessories"][0]["fwVersion"] == "2.2"
     assert result["devices"]["device_1"]["state"]["dev"]["sensor"]["temp"] == 21.1
 
 

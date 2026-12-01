@@ -9,6 +9,11 @@ is prepared.
 
 ### Added
 
+- Read-only RJ accessory firmware versions in the controller's Diagnostics
+  section, using the MQTT `getGGSDev` inventory. Hardware version and type code
+  are available as attributes. The three observed PS5 accessory names have
+  English/German labels; unknown types keep their RJ code. Firmware installation
+  remains outside this first slice.
 - Sensor icons on the dashboard's measurement cards, using HA's native entity
   icons rather than a separate dashboard icon mapping.
 - An optional lab dashboard prototype with English/German frontend labels,
@@ -68,9 +73,12 @@ is prepared.
 - Python coverage figures below exclude JavaScript. The two UI tests cover
   dictionary completeness and form validation; they do not prove browser
   rendering or real-device writes.
-- 89 Python tests and two UI tests passed on 2026-12-01: 92.9% statement
-  coverage and 75.5% branch coverage for integration code. Test framework:
+- 90 Python tests and two UI tests passed on 2026-12-01: 93.1% statement
+  coverage and 75.9% branch coverage for integration code. Test framework:
   HA 2026.10.4.
+- All three accessory firmware versions were read from a real PS5 over MQTT and
+  appeared as read-only diagnostic sensors in the isolated HA 2026.11.1 lab.
+  No firmware update was started.
 - Alias rename/readback/restore was accepted against a real PS5 in the isolated
   HA 2026.11.1 lab on 2026-11-16. The fan-state correction was checked against
   real level-only reports in the lab on 2026-12-01. These observations do not

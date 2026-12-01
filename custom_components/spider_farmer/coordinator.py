@@ -39,14 +39,14 @@ from .sfcloud import (
     SpiderFarmerError,
     SpiderFarmerMqtt,
 )
-from .sfcloud.mqtt import GET_CONFIG_FILE, GET_DEV_STA, GET_SYS_STA, config_at
+from .sfcloud.mqtt import GET_CONFIG_FILE, GET_DEV_STA, GET_GGS_DEV, GET_SYS_STA, config_at
 from .sfcloud.outlet_names import outlet_device_type, parse_outlet_names
 
 _LOGGER = logging.getLogger(__name__)
 
 type SpiderFarmerConfigEntry = ConfigEntry[SpiderFarmerCoordinator]
 
-_STATE_METHODS = (GET_DEV_STA, GET_SYS_STA, GET_CONFIG_FILE)
+_STATE_METHODS = (GET_DEV_STA, GET_SYS_STA, GET_CONFIG_FILE, GET_GGS_DEV)
 
 
 def devices_from_entry(entry: ConfigEntry) -> list[Device]:

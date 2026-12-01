@@ -69,6 +69,18 @@
       }
     },
     "sensor": {
+      "accessory_firmware": {
+        "name": "Firmware {accessory}"
+      },
+      "temperature_humidity_sensor_firmware": {
+        "name": "Firmware Temperatur- und Feuchtigkeitssensor"
+      },
+      "two_in_one_adapter_firmware": {
+        "name": "Firmware 2-in-1-Adapter"
+      },
+      "soil_sensor_firmware": {
+        "name": "Firmware Bodensensor"
+      },
       "temperature": {
         "name": "Lufttemperatur"
       },

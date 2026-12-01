@@ -20,7 +20,7 @@ from custom_components.spider_farmer.const import (
     CONF_USER_ID,
     DOMAIN,
 )
-from custom_components.spider_farmer.sfcloud.mqtt import SpiderFarmerMqtt
+from custom_components.spider_farmer.sfcloud.mqtt import INITIAL_REQUESTS, SpiderFarmerMqtt
 
 SERIAL = "AABBCCDDEEFF"
 USER_ID = 12345
@@ -112,6 +112,8 @@ class FakeBroker:
             self.reply(method, DEV_STA)
         elif method == "getSysSta":
             self.reply(method, SYS_STA)
+        elif method == "getGGSDev":
+            self.reply(method, {"list": []})
         elif method == "setConfigField":
             self.reply(method)
 
@@ -154,7 +156,7 @@ def broker() -> Generator[list[FakeBroker]]:
         if self._on_connection_change:
             self._on_connection_change(True)
         for serial in self.devices:
-            for method in ("getSysSta", "getDevSta", "getConfigFile"):
+            for method in INITIAL_REQUESTS:
                 await self.request(serial, method)
         await asyncio.Event().wait()
 

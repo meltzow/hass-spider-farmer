@@ -34,9 +34,10 @@ DEFAULT_PORT = 8883
 GET_SYS_STA = "getSysSta"
 GET_DEV_STA = "getDevSta"
 GET_CONFIG_FILE = "getConfigFile"
+GET_GGS_DEV = "getGGSDev"
 SET_CONFIG_FIELD = "setConfigField"
 
-INITIAL_REQUESTS = (GET_SYS_STA, GET_DEV_STA, GET_CONFIG_FILE)
+INITIAL_REQUESTS = (GET_SYS_STA, GET_DEV_STA, GET_CONFIG_FILE, GET_GGS_DEV)
 
 # CONNACK codes for rejected credentials: MQTT 3.1.1 (4, 5) and MQTT 5 / paho ReasonCode (134, 135).
 _AUTH_FAILURE_CODES = frozenset({4, 5, 134, 135})
@@ -52,6 +53,7 @@ class DeviceState:
     sys: dict[str, Any] | None = None
     dev: dict[str, Any] | None = None
     config: dict[str, Any] | None = None
+    accessories: list[dict[str, Any]] | None = None
     dev_updated: dict[str, float] = field(default_factory=dict)
 
 
@@ -213,6 +215,8 @@ class SpiderFarmerMqtt:
                 state.dev_updated.update(dict.fromkeys(msg["data"], now))
             elif method == GET_CONFIG_FILE:
                 state.config = msg["data"]
+            elif method == GET_GGS_DEV and isinstance(msg["data"].get("list"), list):
+                state.accessories = [item for item in msg["data"]["list"] if isinstance(item, dict)]
 
         for fut in self._waiters.pop((serial, method), []):
             if not fut.done():

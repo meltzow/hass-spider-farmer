@@ -75,9 +75,9 @@ code, including the embedded protocol library; it does not measure scripts,
 test code, or physical hardware behavior. Passing coverage is not proof of
 app feature parity. No minimum coverage threshold is enforced yet.
 
-Measured on 2026-12-01 with the pinned test environment: 88 tests passed,
-1,120/1,206 statements covered (92.9%), and 160/212 branches covered (75.5%).
-Coverage.py's combined line/branch score is 90.3%. The outlet-name parser,
+Measured on 2026-12-01 with the pinned test environment: 90 Python and two UI
+tests passed, 1,153/1,239 statements covered (93.1%), and 164/216 branches
+covered (75.9%). Coverage.py's combined line/branch score is 90.5%. The outlet-name parser,
 text entities and refresh button each reach 100%; alias-related failure paths
 in the shared coordinator remain partly uncovered. Other gaps include MQTT
 reconnects, timeouts and some actuator/error paths. The four command-runner tests
@@ -113,6 +113,11 @@ omitted `on` inside a new fan block does not reuse an old on flag. Live sensor,
 probe, light, fan and outlet state is unavailable after 120 seconds without its
 own component report; other MQTT traffic cannot make that cached value fresh.
 Configuration controls and computed light-window duration are not live readings.
+
+Accessory firmware versions are separate diagnostic sensors on the controller's
+device page. A startup MQTT `getGGSDev` request reports RJ type codes, installed
+firmware and hardware versions. The current UI does not offer an upgrade action;
+the cloud's REST update checks and the app's installation flow are separate work.
 
 Entity names use Home Assistant's **system language** when loaded, not a separate
 language selector per sensor. German and English translations are included;

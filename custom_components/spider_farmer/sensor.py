@@ -188,6 +188,10 @@ async def async_setup_entry(
                     for description in PROBE_SENSORS
                     if description.climate_key in values
                 )
+            yield from (
+                SpiderFarmerAccessoryFirmware(coordinator, serial, type_code, device_id)
+                for type_code, device_id in accessory_inventory(state)
+            )
 
     async_track_entities(entry, async_add_entities, discover)
 
@@ -198,6 +202,17 @@ def soil_probes(state: DeviceState) -> dict[str, dict[str, Any]]:
         str(entry["id"]): entry
         for entry in (state.dev or {}).get("sensors") or []
         if isinstance(entry, dict) and entry.get("id") not in (None, "avg")
+    }
+
+
+def accessory_inventory(state: DeviceState) -> dict[tuple[int, str], dict[str, Any]]:
+    """Firmware-capable RJ devices from getGGSDev, keyed by stable device identity."""
+    return {
+        (item["typeCode"], item["devID"]): item
+        for item in state.accessories or []
+        if type(item.get("typeCode")) is int
+        and isinstance(item.get("devID"), str)
+        and item["devID"]
     }
 
 
@@ -249,3 +264,47 @@ class SpiderFarmerProbeSensor(SpiderFarmerEntity, SensorEntity):
     def native_value(self) -> Any:
         probe = soil_probes(self.device_state).get(self._probe_id) or {}
         return probe.get(self.entity_description.climate_key)
+
+
+class SpiderFarmerAccessoryFirmware(SpiderFarmerEntity, SensorEntity):
+    """Read-only firmware version on the controller's Diagnostics section."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    # Provisional PS5 mapping: app list order and versions matched one live reply.
+    # Unrecognized type codes retain their RJ code as the name.
+    _NAME_KEYS = {
+        43522: "temperature_humidity_sensor_firmware",
+        43535: "two_in_one_adapter_firmware",
+        43521: "soil_sensor_firmware",
+    }
+
+    def __init__(
+        self, coordinator: SpiderFarmerCoordinator, serial: str, type_code: int, device_id: str
+    ) -> None:
+        super().__init__(coordinator, serial, f"accessory_{type_code:04x}_{device_id}_firmware")
+        self._type_code = type_code
+        self._device_id = device_id
+        self._attr_translation_key = self._NAME_KEYS.get(type_code, "accessory_firmware")
+        if type_code not in self._NAME_KEYS:
+            self._attr_translation_placeholders = {"accessory": f"RJ 0x{type_code:04X}"}
+
+    @property
+    def available(self) -> bool:
+        return super().available and (self._type_code, self._device_id) in accessory_inventory(
+            self.device_state
+        )
+
+    @property
+    def native_value(self) -> str | None:
+        item = accessory_inventory(self.device_state).get((self._type_code, self._device_id), {})
+        value = item.get("fwVersion")
+        return value.strip() if isinstance(value, str) and value.strip() else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str | None]:
+        item = accessory_inventory(self.device_state).get((self._type_code, self._device_id), {})
+        return {
+            "type_code": f"0x{self._type_code:04X}",
+            "hardware_version": item.get("hwVersion"),
+        }

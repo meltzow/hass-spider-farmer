@@ -29,6 +29,7 @@ TO_REDACT = {
     "deviceName",
     "deviceImg",
     "deviceIp",
+    "devID",
     "userId",
     "uid",
     "pid",
