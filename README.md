@@ -83,6 +83,20 @@ If you find this integration useful, you can support its development:
 
 ## Development
 
+On Linux/WSL, use the repository's command runner:
+
+```bash
+./do dev        # initialize config once and start HA at http://127.0.0.1:18124
+./do setup      # once: install test tools in .venv (Python 3.14 required)
+./do tests      # library + Home Assistant tests; no running HA/cloud needed
+./do coverage   # line/branch report + htmlcov/index.html
+./do check      # lint, formatting checks and all tests
+./do help
+```
+
+See [development/README.md](development/README.md) for restart/stop commands,
+isolation, test versions and coverage details. Run `./do` (Bash reserves `do`).
+
 The protocol library `custom_components/spider_farmer/sfcloud/` has no Home
 Assistant dependency and can be developed on any OS:
 
@@ -90,15 +104,15 @@ Assistant dependency and can be developed on any OS:
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install aiohttp "aiomqtt>=2.0.0" cryptography pytest pytest-asyncio ruff
-pytest            # library tests
+pytest tests      # library tests only
 ruff check .
 ```
 
 `scripts/sf_cli.py` talks to real hardware (`login`, `devices`, `status`, `watch`,
 `set`, `history`, `call`); run it with `--help`.
 
-Home Assistant tests (`tests_ha/`) and a development instance need Linux/WSL2
-with Python ≥ 3.14:
+The older native WSL helper below remains available as an alternative to the
+Docker lab. Home Assistant tests (`tests_ha/`) need Linux/WSL2 and Python 3.14:
 
 ```bash
 uv venv --python 3.14 ~/ha-test
