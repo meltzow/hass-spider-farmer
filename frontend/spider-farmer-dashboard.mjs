@@ -150,9 +150,20 @@ class SpiderFarmerDashboard extends HTMLElement {
       card.onclick = () => this._moreInfo(card.dataset.metric);
       card.onkeydown = event => { if (["Enter", " "].includes(event.key)) { event.preventDefault(); this._moreInfo(card.dataset.metric); } };
     });
-    const start = this._value("light_on_time"), end = this._value("light_off_time");
-    this.shadowRoot.querySelector("#window-summary").textContent = start && end && ![start,end].some(v => ["unknown","unavailable"].includes(v)) ? `${start.slice(0,5)} – ${end.slice(0,5)} · ${this._formatted("light_schedule_brightness")}` : this._t("noWindow");
+    const { start, end, brightness } = this._windowValues();
+    this.shadowRoot.querySelector("#window-summary").textContent = validWindow(start,end,brightness) ? `${start.slice(0,5)} – ${end.slice(0,5)} · ${brightness} %` : this._t("noWindow");
     this._updateLightControl();
+  }
+  _windowValues() {
+    const window = this._state("light")?.attributes.daily_light_window;
+    if (window !== undefined) {
+      const time = seconds => Number.isInteger(seconds) && seconds >= 0 && seconds < 86400
+        ? `${String(Math.floor(seconds / 3600)).padStart(2,"0")}:${String(Math.floor(seconds % 3600 / 60)).padStart(2,"0")}` : "";
+      return { start: time(window?.start_seconds), end: time(window?.end_seconds), brightness: window?.brightness ?? "" };
+    }
+    // Compatibility with integration versions without the light's summary attribute.
+    const known = key => { const value = this._value(key); return value && !["unknown","unavailable"].includes(value) ? value : ""; };
+    return { start: known("light_on_time").slice(0,5), end: known("light_off_time").slice(0,5), brightness: known("light_schedule_brightness") };
   }
   _captureDraft() {
     const form = this.shadowRoot.querySelector("form");
@@ -160,8 +171,7 @@ class SpiderFarmerDashboard extends HTMLElement {
   }
   _openWindow(preserve = false) {
     const form = this.shadowRoot.querySelector("form");
-    const known = key => { const value = this._value(key); return value && !["unknown","unavailable"].includes(value) ? value : ""; };
-    if (!preserve) this._draft = { start: known("light_on_time").slice(0,5), end: known("light_off_time").slice(0,5), brightness: known("light_schedule_brightness") };
+    if (!preserve) this._draft = this._windowValues();
     for (const key of ["start","end","brightness"]) form.elements[key].value = this._draft?.[key] ?? "";
     this.shadowRoot.querySelector("#form-result").textContent = "";
     this._dialogOpen = true;

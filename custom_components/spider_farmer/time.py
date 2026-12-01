@@ -33,6 +33,7 @@ async def async_setup_entry(
 
 class SpiderFarmerScheduleTime(SpiderFarmerEntity, TimeEntity):
     _attr_entity_category = EntityCategory.CONFIG
+    _attr_entity_registry_enabled_default = False
 
     def __init__(self, coordinator: SpiderFarmerCoordinator, serial: str, field: str) -> None:
         key = "light_on_time" if field == "startTime" else "light_off_time"

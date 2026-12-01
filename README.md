@@ -89,8 +89,10 @@ change the light immediately. Times use the controller's local clock.
 End before start means overnight, for example 18:00–06:00. Equal times are
 rejected to avoid an ambiguous zero-/24-hour window. The action can create the
 first window even if none was returned during setup. Subsequent changes can
-use the existing Light on/off time and target-brightness controls, without
-reloading the integration. A new window has no sunrise/sunset fade; an existing
+use the same action or the dashboard's light-window form. The individual Light
+on/off, target-brightness and fade entities are disabled by default on new
+installations and can be enabled in the entity registry if needed. A new window
+has no sunrise/sunset fade; an existing
 window retains its fade and other unrelated light settings.
 
 This basic form accepts at most one existing window and no active planting plan;

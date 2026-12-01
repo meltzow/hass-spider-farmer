@@ -18,8 +18,8 @@ is prepared.
 - A basic **Set daily light window** action for PS5: choose start time, end time
   and brightness in HA's native action form. It can create the first daily period,
   supports overnight windows and activates time-window mode only when executed.
-  Multiple existing periods and active planting plans are rejected. Schedule
-  controls are available without reloading after creation. See README for use.
+  Multiple existing periods and active planting plans are rejected. The
+  dashboard form can edit the window after creation. See README for use.
 - Cloud outlet names for SF-GGS-PS5 outlets 1–5: read the names from the app,
   edit them through configuration text entities, and refresh explicitly.
   Writes update one outlet only and require a fresh readback. Cached names
@@ -36,9 +36,11 @@ is prepared.
 
 ### Fixed
 
-- Reverted the plant-profile experiment: the dashboard again shows plain live
-  measurements without profile selection, reference bands or growing advice.
-  Frontend translations and existing controls remain available.
+- The dashboard reads its daily-window summary directly from the light entity.
+  The four advanced light configuration entities are disabled by default for
+  new installations. Existing users can disable them to collapse the native
+  device page without breaking dashboard readback/editing. Outlet names and
+  oscillation remain independent.
 - Sensors and controls reported after startup are now discovered without a
   restart, retaining existing entity IDs and explicit name overrides. Discovery
   listeners are removed on unload and repeated reports do not create duplicates.
@@ -58,14 +60,17 @@ is prepared.
 
 ### Validation and limitations
 
+- The light-window test checks the four advanced entities disabled by default
+  and verifies that the light still reports and accepts the daily window.
 - The dashboard and light-window dialog were checked in English and German in
   the isolated lab. No controller write was performed. The frontend is a manual
   lab installation, not a bundled HACS dashboard.
 - Python coverage figures below exclude JavaScript. The two UI tests cover
   dictionary completeness and form validation; they do not prove browser
   rendering or real-device writes.
-- 88 automated tests passed on 2026-12-01: 92.9% statement coverage and 75.5%
-  branch coverage for integration code. Test framework: HA 2026.10.4.
+- 89 Python tests and two UI tests passed on 2026-12-01: 92.9% statement
+  coverage and 75.5% branch coverage for integration code. Test framework:
+  HA 2026.10.4.
 - Alias rename/readback/restore was accepted against a real PS5 in the isolated
   HA 2026.11.1 lab on 2026-11-16. The fan-state correction was checked against
   real level-only reports in the lab on 2026-12-01. These observations do not
@@ -79,8 +84,6 @@ is prepared.
   while implementing it.
 - PPFD mode selection exists, but a full editor for PPFD targets/periods,
   multi-period light plans and planting stages is not implemented.
-- The prepared CI coverage-workflow change is not yet published: updating
-  GitHub workflow files needs credentials with the `workflow` permission.
 
 ## 0.1.0 — upstream baseline
 

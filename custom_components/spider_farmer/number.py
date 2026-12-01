@@ -54,6 +54,7 @@ class SpiderFarmerScheduleBrightness(SpiderFarmerEntity, NumberEntity):
 
     _attr_translation_key = "schedule_brightness"
     _attr_entity_category = EntityCategory.CONFIG
+    _attr_entity_registry_enabled_default = False
     _attr_native_min_value = 1
     _attr_native_max_value = 100
     _attr_native_step = 1
@@ -76,6 +77,7 @@ class SpiderFarmerScheduleFade(SpiderFarmerEntity, NumberEntity):
 
     _attr_translation_key = "schedule_fade"
     _attr_entity_category = EntityCategory.CONFIG
+    _attr_entity_registry_enabled_default = False
     _attr_native_min_value = 0
     _attr_native_max_value = 30
     _attr_native_step = 1

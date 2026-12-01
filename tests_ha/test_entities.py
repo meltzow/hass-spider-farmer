@@ -13,7 +13,23 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from .conftest import DEV_STA, SERIAL, FakeBroker
 
 
-async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+async def _setup(
+    hass: HomeAssistant, entry: MockConfigEntry, *, enable_advanced_light: bool = False
+) -> None:
+    if enable_advanced_light:
+        registry = er.async_get(hass)
+        for domain, key, object_id in (
+            ("time", "light_on_time", "tent_light_on"),
+            ("time", "light_off_time", "tent_light_off"),
+            ("number", "light_schedule_brightness", "tent_light_target_brightness"),
+            ("number", "light_schedule_fade", "tent_light_sunrise_sunset"),
+        ):
+            registry.async_get_or_create(
+                domain,
+                "spider_farmer",
+                f"{SERIAL}_{key}",
+                suggested_object_id=object_id,
+            )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -183,7 +199,7 @@ async def test_light_mode_select(
 async def test_schedule_brightness_number(
     hass: HomeAssistant, config_entry: MockConfigEntry, broker: list[FakeBroker]
 ) -> None:
-    await _setup(hass, config_entry)
+    await _setup(hass, config_entry, enable_advanced_light=True)
     entity_id = "number.tent_light_target_brightness"
     assert hass.states.get(entity_id).state == "80"
 
@@ -257,7 +273,7 @@ async def test_diagnostics_are_redacted(
 async def test_light_time_window_entities(
     hass: HomeAssistant, config_entry: MockConfigEntry, broker: list[FakeBroker]
 ) -> None:
-    await _setup(hass, config_entry)
+    await _setup(hass, config_entry, enable_advanced_light=True)
     assert hass.states.get("time.tent_light_on").state == "18:00:00"
     assert hass.states.get("time.tent_light_off").state == "06:00:00"
     assert float(hass.states.get("sensor.tent_light_duration").state) == 12

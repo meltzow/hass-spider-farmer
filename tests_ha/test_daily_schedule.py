@@ -7,6 +7,7 @@ import pytest
 import voluptuous as vol
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.service import _load_services_file
 from homeassistant.loader import async_get_integration
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -35,10 +36,47 @@ async def set_window(hass: HomeAssistant, **overrides) -> None:
     await hass.async_block_till_done()
 
 
-async def test_create_daily_window_and_update_existing_entities(
+async def test_daily_window_remains_readable_and_editable_with_advanced_entities_disabled(
     hass: HomeAssistant, config_entry: MockConfigEntry, broker: list[FakeBroker]
 ) -> None:
     await _setup(hass, config_entry)
+    registry = er.async_get(hass)
+    advanced = (
+        "time.tent_light_on",
+        "time.tent_light_off",
+        "number.tent_light_target_brightness",
+        "number.tent_light_sunrise_sunset",
+    )
+    assert all(
+        registry.async_get(entity_id).disabled_by is er.RegistryEntryDisabler.INTEGRATION
+        for entity_id in advanced
+    )
+    assert all(hass.states.get(entity_id) is None for entity_id in advanced)
+    assert hass.states.get(TARGET).attributes["daily_light_window"] == {
+        "start_seconds": 64800,
+        "end_seconds": 21600,
+        "brightness": 80,
+    }
+    assert broker[0].commands == []
+    await set_window(hass)
+    assert hass.states.get(TARGET).attributes["daily_light_window"] == {
+        "start_seconds": 28800,
+        "end_seconds": 72000,
+        "brightness": 60,
+    }
+    assert all(
+        registry.async_get(entity_id).disabled_by is er.RegistryEntryDisabler.INTEGRATION
+        for entity_id in advanced
+    )
+    assert registry.async_get("number.tent_oscillation").disabled_by is None
+    assert registry.async_get("text.tent_outlet_1_name").disabled_by is None
+    assert len(broker[0].commands) == 1
+
+
+async def test_create_daily_window_and_update_existing_entities(
+    hass: HomeAssistant, config_entry: MockConfigEntry, broker: list[FakeBroker]
+) -> None:
+    await _setup(hass, config_entry, enable_advanced_light=True)
     # Validate just our metadata; enumerating every core service would also
     # require unrelated integrations' optional dependencies (e.g. voice).
     integration = await async_get_integration(hass, DOMAIN)
@@ -150,7 +188,7 @@ async def test_missing_periods_have_visible_controls_and_clear_initialization_er
     manual = deepcopy(CONFIG_FILE)
     manual["configFile"]["device"]["light"] = {"modeType": 0, "mOnOff": 0, "mLevel": 100}
     with patch("tests_ha.conftest.CONFIG_FILE", manual):
-        await _setup(hass, config_entry)
+        await _setup(hass, config_entry, enable_advanced_light=True)
     assert hass.states.get("time.tent_light_on").state == "unknown"
     assert hass.states.get("number.tent_light_target_brightness").state == "unknown"
     with pytest.raises(HomeAssistantError):

@@ -125,7 +125,8 @@ alone does not translate these generated backend entity names per viewer.
 
 `Time window` controls lighting hours; the existing entities edit the first
 `timePeriod` entry (on/off times, target brightness, sunrise/sunset duration).
-They are present for a reported light, with unknown values until a window exists.
+They are registered for a reported light but disabled by default; when enabled,
+their values are unknown until a window exists.
 Use the **Set daily light window** action to create the first window with all
 three values at once, as described in the main README. Individual controls show
 a clear initialization error if no window has been created; they do not silently
@@ -133,6 +134,14 @@ ignore edits. Both the basic action and subsequent edits use a fresh configurati
 read, preserving unrelated app settings. The basic action rejects multiple
 periods and active planting plans. Its real-device schedule-write acceptance is
 still pending; automated tests exercise simulated devices only.
+
+On new installations, Light on/off, Light target brightness and Light
+sunrise/sunset start disabled. HA groups them behind its disabled-entities
+counter. Existing installations retain their registry choices; to clean up an
+existing device page, disable only those four entities in their settings. The
+custom dashboard reads the light's `daily_light_window` attribute instead, so
+its summary and form do not depend on them. Keep them enabled if existing
+automations target them. Outlet-name fields and fan oscillation stay available.
 
 `PPFD` is photosynthetic photon flux density in µmol/m²/s, not lighting hours.
 The integration exposes the PPFD mode selector but not a full editor for PPFD

@@ -55,7 +55,7 @@ async def test_late_actuators_and_controls_are_discovered_without_restart(
     hass: HomeAssistant, config_entry: MockConfigEntry, broker: list[FakeBroker]
 ) -> None:
     with patch("tests_ha.conftest.DEV_STA", {"sensor": {"temp": 20}}):
-        await _setup(hass, config_entry)
+        await _setup(hass, config_entry, enable_advanced_light=True)
     assert hass.states.get("light.tent_light") is None
     assert hass.states.get("fan.tent_circulation_fan") is None
     broker[0].reply("getDevSta", deepcopy(DEV_STA))
