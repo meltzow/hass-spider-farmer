@@ -56,6 +56,7 @@ class SpiderFarmerDashboard extends HTMLElement {
       button{cursor:pointer}button.primary{background:var(--primary-color);color:var(--text-primary-color,#fff);border-color:transparent}button:disabled{opacity:.5;cursor:default}
       button[aria-current=page]{border-color:var(--primary-color)}button:focus-visible,input:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}
       .metric{cursor:pointer;min-height:112px}.label{color:var(--secondary-text-color);font-size:14px}.reading{font-size:26px;font-weight:500;margin:9px 0}
+      .metric-heading{display:flex;align-items:center;gap:8px}.metric-heading ha-state-icon{color:var(--secondary-text-color);--mdc-icon-size:24px;flex-shrink:0}
       .sub{font-size:13px;color:var(--secondary-text-color)}
       .stack{display:grid;gap:12px}.fans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.native{display:contents}
       .hidden{display:none!important}
@@ -138,9 +139,14 @@ class SpiderFarmerDashboard extends HTMLElement {
   _updateReadings() {
     if (!this.shadowRoot.querySelector("#metrics")) return;
     this.shadowRoot.querySelector("#metrics").innerHTML = METRICS.filter(key => this._config.entities[key]).map(key => {
-      return `<ha-card class="metric" data-metric="${key}" role="button" tabindex="0"><div class="label">${esc(this._t(key))}</div><div class="reading">${esc(this._formatted(key))}</div></ha-card>`;
+      return `<ha-card class="metric" data-metric="${key}" role="button" tabindex="0"><div class="metric-heading"><ha-state-icon aria-hidden="true"></ha-state-icon><div class="label">${esc(this._t(key))}</div></div><div class="reading">${esc(this._formatted(key))}</div></ha-card>`;
     }).join("");
     this.shadowRoot.querySelectorAll("[data-metric]").forEach(card => {
+      const state = this._state(card.dataset.metric);
+      const icon = card.querySelector("ha-state-icon");
+      icon.hass = this._hass;
+      icon.stateObj = state;
+      icon.icon = this._hass.entities?.[this._config.entities[card.dataset.metric]]?.icon || state?.attributes.icon;
       card.onclick = () => this._moreInfo(card.dataset.metric);
       card.onkeydown = event => { if (["Enter", " "].includes(event.key)) { event.preventDefault(); this._moreInfo(card.dataset.metric); } };
     });

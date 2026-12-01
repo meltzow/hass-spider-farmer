@@ -10,7 +10,7 @@ Outlet aliases are user text and are preserved verbatim.
 
 Copy `dashboard-model.mjs` and `spider-farmer-dashboard.mjs` into the lab's
 `/config/www/spider-farmer-ui/`. Register
-`/local/spider-farmer-ui/spider-farmer-dashboard.mjs?v=3` as a JavaScript module
+`/local/spider-farmer-ui/spider-farmer-dashboard.mjs?v=4` as a JavaScript module
 resource in the dashboard settings. Change the version query when replacing
 cached files, then reload the browser. No HA Python restart is required.
 
@@ -51,7 +51,9 @@ checking this prototype. Real schedule-write acceptance is still pending.
 ## Measurements
 
 Sensor cards show the current HA value and open HA's normal more-info/history
-dialog. There are no plant profiles, target comparisons or growing suggestions.
+dialog. Their icons use HA's native state-icon component, including entity icon
+overrides and the sensor's device class. There are no plant profiles, target
+comparisons or growing suggestions.
 
 ## Verification
 

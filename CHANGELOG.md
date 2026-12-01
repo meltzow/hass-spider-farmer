@@ -9,6 +9,8 @@ is prepared.
 
 ### Added
 
+- Sensor icons on the dashboard's measurement cards, using HA's native entity
+  icons rather than a separate dashboard icon mapping.
 - An optional lab dashboard prototype with English/German frontend labels,
   grouped measurements, digital devices and outlets, and a localized daily-window
   dialog. Its labels follow the current viewer's HA profile language; user outlet
