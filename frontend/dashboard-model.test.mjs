@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { AUTO_TARGETS, STRINGS, compareReading, currentControllerStage, language, text, validWindow } from "./dashboard-model.mjs";
+import { AUTO_TARGETS, STRINGS, clockTime, compareReading, configuredStageLightHours, currentControllerStage, language, periodHours, referenceLightHours, text, validWindow } from "./dashboard-model.mjs";
 
 test("both UI languages contain every non-empty key", () => {
   assert.deepEqual(Object.keys(STRINGS.de).sort(), Object.keys(STRINGS.en).sort());
@@ -25,6 +25,7 @@ test("plan comparison distinguishes below, within, above and missing live readin
   assert.equal(compareReading("26", AUTO_TARGETS.seedling.temperature), "high");
   assert.equal(compareReading("unavailable", AUTO_TARGETS.seedling.temperature), "noReading");
   assert.equal(compareReading("0", AUTO_TARGETS.seedling.ppfd), "low");
+  assert.equal(compareReading("1.03", AUTO_TARGETS.earlyFlower.vpd), "inRange");
 });
 
 test("controller phase is selected only from an enabled plan with matching dates", () => {
@@ -32,4 +33,17 @@ test("controller phase is selected only from an enabled plan with matching dates
   assert.equal(currentControllerStage(plan, "2026-12-01")?.label, "Flower");
   assert.equal(currentControllerStage(plan, "2027-01-01"), null);
   assert.equal(currentControllerStage({ ...plan, enabled: false }, "2026-12-01"), null);
+});
+
+test("plan light windows retain overnight duration and profile cycle differences", () => {
+  assert.equal(clockTime(7200), "02:00");
+  assert.equal(clockTime(82800), "23:00");
+  assert.equal(clockTime(86400), null);
+  assert.equal(periodHours({ enabled: true, start_seconds: 7200, end_seconds: 82800 }), 21);
+  assert.equal(periodHours({ enabled: true, start_seconds: 64800, end_seconds: 21600 }), 12);
+  assert.equal(periodHours({ enabled: false, start_seconds: 7200, end_seconds: 82800 }), null);
+  assert.equal(referenceLightHours("auto", "earlyFlower"), 18);
+  assert.equal(referenceLightHours("photo", "earlyFlower"), 12);
+  assert.equal(configuredStageLightHours({ light1: { mode_type: 1, time_periods: [{ enabled: true, start_seconds: 7200, end_seconds: 82800, weekmask: 127 }] } }), 21);
+  assert.equal(configuredStageLightHours({ light1: { mode_type: 12, time_periods: [{ enabled: true, start_seconds: 7200, end_seconds: 82800, weekmask: 127 }] } }), null);
 });

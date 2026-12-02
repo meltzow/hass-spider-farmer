@@ -1,4 +1,4 @@
-"""Power strip outlets (O1–O5) as switches."""
+"""Power strip outlets and the controller's planting plan as switches."""
 
 from __future__ import annotations
 
@@ -29,6 +29,16 @@ async def async_setup_entry(
             for serial, state in coordinator.mqtt.states.items()
             for outlet in OUTLETS
             if outlet in ((state.dev or {}).get("outlet") or {})
+        ),
+    )
+    async_track_entities(
+        entry,
+        async_add_entities,
+        lambda: (
+            SpiderFarmerPlantPlanSwitch(coordinator, serial)
+            for serial, state in coordinator.mqtt.states.items()
+            if coordinator.devices[serial].product_type == "SF-GGS-PS5"
+            and "plan" in ((state.config or {}).get("configFile") or {})
         ),
     )
 
@@ -73,3 +83,24 @@ class SpiderFarmerOutlet(SpiderFarmerEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self.async_set_config(["outlet", self._outlet], {"mOnOff": 0})
+
+
+class SpiderFarmerPlantPlanSwitch(SpiderFarmerEntity, SwitchEntity):
+    """Controller plan enable flag, separate from a local comparison profile."""
+
+    _attr_translation_key = "plant_plan"
+    _attr_icon = "mdi:calendar-clock"
+
+    def __init__(self, coordinator: SpiderFarmerCoordinator, serial: str) -> None:
+        super().__init__(coordinator, serial, "plant_plan")
+
+    @property
+    def is_on(self) -> bool | None:
+        enabled = self.config("plan").get("enabled")
+        return enabled == 1 if enabled in (0, 1) else None
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self.coordinator.async_set_plant_plan_enabled(self._serial, True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.coordinator.async_set_plant_plan_enabled(self._serial, False)

@@ -1,4 +1,4 @@
-import { AUTO_TARGETS, compareReading, currentControllerStage, language, text, validWindow } from "./dashboard-model.mjs?v=4";
+import { AUTO_TARGETS, clockTime, compareReading, configuredStageLightHours, currentControllerStage, language, periodHours, referenceLightHours, text, validWindow } from "./dashboard-model.mjs?v=7";
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 const METRICS = ["temperature", "humidity", "vpd", "soil_temperature", "soil_moisture", "soil_ec", "ppfd", "co2"];
@@ -46,6 +46,7 @@ class SpiderFarmerDashboard extends HTMLElement {
     const generation = ++this._generation;
     this.lang = this._locale;
     this._cards = [];
+    this._stageKey = undefined;
     this.shadowRoot.innerHTML = `<style>
       :host{display:block;color:var(--primary-text-color);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
       *{box-sizing:border-box} .wrap{max-width:1480px;margin:auto;padding:20px}
@@ -62,13 +63,15 @@ class SpiderFarmerDashboard extends HTMLElement {
       .sub{font-size:13px;color:var(--secondary-text-color)}
       .stack{display:grid;gap:12px}.fans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.native{display:contents}
       .hidden{display:none!important}
-      .plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.plan-grid h3{margin:0 0 10px}.plan-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.plan-stage{padding:10px 0;border-top:1px solid var(--divider-color)}
-      .comparison{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}.comparison .reading{font-size:21px}.status{font-weight:600}.status.low,.status.high{color:var(--error-color,#d9534f)}.status.inRange{color:var(--success-color,#4caf50)}.status.noReading,.status.lightOff{color:var(--secondary-text-color)}
+      .plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.plan-grid h3{margin:0 0 10px}.plan-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+      .plan-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:16px}.plan-stage summary{cursor:pointer;list-style:none}.plan-stage summary::-webkit-details-marker{display:none}.plan-stage summary::after{content:"⌄";float:right;color:var(--secondary-text-color)}.plan-stage[open] summary::after{content:"⌃"}.plan-stage h3{margin:0 0 5px}.plan-stage .details{margin-top:14px;border-top:1px solid var(--divider-color);padding-top:12px}.plan-stage .details p{margin:5px 0}.plan-stage .block{margin-top:12px;padding-top:10px;border-top:1px solid var(--divider-color)}
+      .comparison{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}.comparison .reading{font-size:21px}.status{font-weight:600}.status.low,.status.high{color:var(--error-color,#d9534f)}.status.inRange{color:var(--success-color,#4caf50)}.status.noReading,.status.lightOff{color:var(--secondary-text-color)}
       dialog{color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:16px;max-width:min(520px,calc(100vw - 32px));width:100%;padding:24px}
       dialog::backdrop{background:rgba(0,0,0,.5)}dialog header{margin-bottom:12px}dialog h2{margin:0}form{display:grid;gap:16px}label{display:grid;gap:7px}output{line-height:1.5}dialog .actions{justify-content:flex-end}
       @media(max-width:1050px){.columns{grid-template-columns:1fr 1fr}.outlets{grid-column:1/-1}.outlets .stack{grid-template-columns:repeat(3,1fr)}}
       @media(max-width:650px){.wrap{padding:12px}.columns{grid-template-columns:1fr}.outlets{grid-column:auto}.outlets .stack{grid-template-columns:1fr 1fr}.reading{font-size:23px}}
-      @media(max-width:750px){.plan-grid,.plan-fields{grid-template-columns:1fr}.comparison{grid-template-columns:1fr}}
+      @media(max-width:750px){.plan-grid,.plan-fields{grid-template-columns:1fr}.comparison{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      @media(max-width:450px){.comparison{grid-template-columns:1fr}}
     </style><div class="wrap">
       <header><div><h1>${esc(this._t("greenhouse"))}</h1><p>${esc(this._t("live"))}</p></div><nav class="actions">
         <button data-page="overview">${esc(this._t("overview"))}</button><button data-page="plant-plan">${esc(this._t("plantPlan"))}</button><button data-page="system">${esc(this._t("system"))}</button>
@@ -81,10 +84,11 @@ class SpiderFarmerDashboard extends HTMLElement {
         <section class="outlets"><h2>${esc(this._t("outlets"))}</h2><div class="stack" id="outlets"></div></section></div>
       </div>
       <section id="plant-plan" class="hidden"><h2>${esc(this._t("plantPlan"))}</h2><div class="plan-grid">
-        <ha-card><h3>${esc(this._t("controllerPlan"))}</h3><div id="controller-plan"></div><p class="sub">${esc(this._t("planReadOnly"))}</p></ha-card>
+        <ha-card><h3>${esc(this._t("controllerPlan"))}</h3><div id="controller-plan"></div><div id="plan-control"></div><p class="sub">${esc(this._t("planToggleWarning"))}</p><p class="sub">${esc(this._t("planReadOnly"))}</p></ha-card>
         <ha-card><h3>${esc(this._t("referenceProfile"))}</h3><div class="plan-fields"><label>${esc(this._t("referenceProfile"))}<select id="comparison-profile"><option value="auto">${esc(this._t("auto"))}</option><option value="photo">${esc(this._t("photo"))}</option></select></label>
           <label>${esc(this._t("comparisonStage"))}<select id="comparison-stage"><option value="">${esc(this._t("chooseStage"))}</option>${["seedling","vegetative","earlyFlower","lateFlower"].map(key => `<option value="${key}">${esc(this._t(key))}</option>`).join("")}</select></label></div>
-          <p id="profile-note"></p><p class="sub">${esc(this._t("referenceNote"))}</p></ha-card></div><div id="plan-comparison" class="comparison"></div>
+          <p id="profile-note"></p><p id="reference-cycle"></p><p class="sub">${esc(this._t("referenceNote"))}</p></ha-card></div>
+        <div id="plan-stages" class="plan-stages"></div><p class="sub">${esc(this._t("lightCycleCaution"))}</p><div id="plan-comparison" class="comparison"></div><p class="sub">${esc(this._t("vpdNote"))}</p>
       </section>
       <section id="system" class="hidden"><h2>${esc(this._t("system"))}</h2><div id="connection"></div><p>${esc(this._t("systemNote"))}</p><button id="device-page">${esc(this._t("devicePage"))}</button></section>
       <dialog id="window-dialog" aria-labelledby="window-title"><header><h2 id="window-title">${esc(this._t("window"))}</h2><button id="close-dialog" aria-label="${esc(this._t("close"))}">×</button></header>
@@ -122,6 +126,10 @@ class SpiderFarmerDashboard extends HTMLElement {
         this._native("#outlets", this._tile(key, `${n} · ${name}`, { icon_tap_action: { action: "toggle", confirmation: { text: this._t("confirmOutlet") } } }));
       }
       this._native("#connection", this._tile("online", this._t("controller")));
+      if (this._config.entities.plan_enabled) this._native("#plan-control", this._tile("plan_enabled", this._t("plantPlan"), {
+        tap_action: { action: "toggle", confirmation: { text: this._t("planToggleConfirm") } },
+        icon_tap_action: { action: "toggle", confirmation: { text: this._t("planToggleConfirm") } },
+      }));
     } catch (error) {
       if (generation === this._generation) root.querySelector("#light-control").textContent = this._t("controlsFailed");
       console.error("Spider Farmer dashboard controls:", error);
@@ -180,18 +188,46 @@ class SpiderFarmerDashboard extends HTMLElement {
     const today = `${part("year")}-${part("month")}-${part("day")}`;
     const active = currentControllerStage(plan, today);
     root.querySelector("#controller-plan").innerHTML = !plan ? `<p>${esc(this._t("noPlan"))}</p>` :
-      `<p><strong>${esc(plan.enabled ? this._t("active") : this._t("inactive"))}</strong></p><p>${esc(this._t("currentStage"))}: <strong>${esc(plan.enabled ? active?.label || this._t("noCurrentStage") : this._t("inactiveStage"))}</strong></p>
-       <p>${esc(this._t("controllerMode"))}: ${esc(this._formatted("light_mode"))}</p><div class="sub">${esc(this._t("stageDates"))}</div>
-       ${(plan.stages || []).map(stage => `<div class="plan-stage">${esc(stage.label || this._t("unknownStage"))} · ${esc(stage.start_date || "?")} – ${esc(stage.end_date || "?")}</div>`).join("")}`;
+      `<p class="status ${plan.enabled ? "inRange" : "noReading"}">${esc(plan.enabled ? this._t("active") : this._t("inactive"))}</p>
+       <p>${esc(this._t("currentStage"))}: <strong>${esc(plan.enabled ? active?.label || this._t("noCurrentStage") : this._t("inactiveStage"))}</strong></p>
+       <p>${esc(this._t("controllerMode"))}: ${esc(this._formatted("light_mode"))}</p>
+       ${configuredStageLightHours(active) === null ? "" : `<p>${esc(this._t("configuredCycle"))}: ${configuredStageLightHours(active)}/${24 - configuredStageLightHours(active)}</p>`}`;
+    const stageList = root.querySelector("#plan-stages");
+    const stageKey = JSON.stringify([plan?.stages, active?.label, this._locale]);
+    if (stageKey !== this._stageKey) {
+      const openStages = new Set([...stageList.querySelectorAll("details[open]")].map(node => node.dataset.stage));
+      stageList.innerHTML = (plan?.stages || []).map((stage, index) => this._stageCard(stage, index, active === stage || openStages.has(String(index)))).join("");
+      this._stageKey = stageKey;
+    }
     root.querySelector("#profile-note").textContent = this._t(this._comparisonProfile === "auto" ? "autoNote" : "photoNote");
+    const cycle = referenceLightHours(this._comparisonProfile, this._comparisonStage);
+    root.querySelector("#reference-cycle").textContent = cycle === null ? "" : `${this._t("referenceCycle")}: ${cycle}/${24 - cycle} · ${cycle} ${this._t("hours")}`;
     const holder = root.querySelector("#plan-comparison");
     const targets = this._comparisonProfile === "auto" ? AUTO_TARGETS[this._comparisonStage] : null;
-    holder.innerHTML = targets ? ["temperature", "humidity", "ppfd"].map(key => {
+    holder.innerHTML = targets ? ["temperature", "humidity", "vpd", "ppfd"].map(key => {
       const range = targets[key];
-      const unit = { temperature: "°C", humidity: "%", ppfd: "µmol/m²/s" }[key];
+      const unit = { temperature: "°C", humidity: "%", vpd: "kPa", ppfd: "µmol/m²/s" }[key];
       const status = key === "ppfd" && this._value("light") === "off" ? "lightOff" : compareReading(this._value(key), range);
       return `<ha-card><div class="label">${esc(this._t(key))}</div><div class="reading">${esc(this._formatted(key))}</div><div class="sub">${esc(this._t("target"))}: ${range[0]}–${range[1]} ${unit}</div><p class="status ${status}">${esc(this._t(status))}</p></ha-card>`;
     }).join("") : this._comparisonProfile === "photo" ? "" : `<ha-card><p>${esc(this._t("comparisonMissing"))}</p></ha-card>`;
+  }
+  _stageCard(stage, index, open) {
+    const light = (item, port) => {
+      if (!item) return "";
+      const periods = (item.time_periods || []).filter(period => period.enabled && periodHours(period) !== null);
+      const ppfd = (item.ppfd_periods || []).filter(period => period.enabled && periodHours(period) !== null);
+      if (!periods.length && !ppfd.length) return "";
+      const render = (period, label, unit) => `<p>${esc(label)}: ${esc(clockTime(period.start_seconds))}–${esc(clockTime(period.end_seconds))} · ${periodHours(period)} ${esc(this._t("hours"))}${period.brightness == null ? "" : ` · ${esc(period.brightness)} ${unit}`}</p>`;
+      return `<div class="block"><strong>${esc(this._t("lightPort"))} ${port}</strong> · ${esc(this._t("modeCode"))} ${esc(item.mode_type ?? "?")}${periods.map(period => render(period, this._t("timeWindow"), "%")).join("")}${ppfd.map(period => render(period, this._t("ppfdWindow"), "µmol/m²/s")).join("")}</div>`;
+    };
+    const targets = stage.targets || {};
+    const env = [["temp", "temperature", "°C"], ["humi", "humidity", "%"], ["co2", "co2", "ppm"]].filter(([key]) => targets[key]).map(([key, label, unit]) => {
+      const item = targets[key];
+      return `<p>${esc(this._t(label))}: ${esc(this._t("day"))} ${esc(item.day ?? "?")} ${unit} · ${esc(this._t("night"))} ${esc(item.night ?? "?")} ${unit} · ${esc(this._t("deadband"))} ${esc(item.deadband ?? "?")}</p>`;
+    }).join("");
+    const dates = `${stage.start_date || "?"} – ${stage.end_date || "?"}`;
+    const cycle = configuredStageLightHours(stage);
+    return `<details class="box plan-stage" data-stage="${index}" ${open ? "open" : ""}><summary><h3>${esc(stage.label || this._t("unknownStage"))}</h3><span class="sub">${esc(dates)}${cycle === null ? "" : ` · ${cycle}/${24 - cycle}`}</span></summary><div class="details">${light(stage.light1, 1)}${light(stage.light2, 2)}${env ? `<div class="block"><strong>${esc(this._t("configuredTargets"))}</strong>${env}</div>` : ""}</div></details>`;
   }
   _windowValues() {
     const window = this._state("light")?.attributes.daily_light_window;

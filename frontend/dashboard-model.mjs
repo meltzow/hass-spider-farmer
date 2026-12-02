@@ -15,14 +15,16 @@ export const STRINGS = {
     windowNote: "Controller local time. An end before the start spans midnight. Save activates the real controller's time-window mode.",
     outlet: "Outlet", confirmOutlet: "Switch this real outlet?", loading: "Loading controls…",
     controlsFailed: "Controls could not be loaded. Reload the page.",
-    controllerPlan: "Controller plan", active: "Enabled", inactive: "Disabled", noPlan: "No plan reported by the controller.",
+    controllerPlan: "Controller plan", active: "Enabled", inactive: "Stopped", noPlan: "No plan reported by the controller.",
     currentStage: "Current phase by controller dates", noCurrentStage: "No phase covers today; check the dates in the Spider Farmer app.", inactiveStage: "Plan disabled",
     stageDates: "Controller phases", referenceProfile: "Comparison profile", auto: "Cannabis · autoflower (example)", photo: "Cannabis · photoperiod (light cycle only)",
     comparisonStage: "Comparison phase", chooseStage: "Choose a phase", seedling: "Seedling", vegetative: "Vegetative growth", earlyFlower: "Early flowering", lateFlower: "Late flowering",
     referenceNote: "These are example ranges, not controller settings. Choose the actual plant phase; nothing is sent to the device.",
     photoNote: "Photoperiod plants typically change from 18/6 to 12/12 for flowering. Environment ranges for this profile are not configured yet.",
     autoNote: "Autoflowers flower by age. 18/6 is a common light cycle through flowering; no automatic 12/12 switch is required.",
-    comparisonMissing: "Select a comparison phase to see measured values against example ranges.", target: "Reference range", low: "Below range", high: "Above range", inRange: "Within range", noReading: "No current reading", lightOff: "Light off · no PPFD comparison", current: "Current", controllerMode: "Light operating mode", unknownStage: "Unclear controller phase", planReadOnly: "Controller plan is shown read-only. App template name and effective stage switching are not verified.",
+    comparisonMissing: "Select a comparison phase to see measured values against example ranges.", target: "Reference range", low: "Below range", high: "Above range", inRange: "Within range", noReading: "No current reading", lightOff: "Light off · no PPFD comparison", current: "Current", controllerMode: "Light operating mode", unknownStage: "Unclear controller phase", planReadOnly: "The app template name and effective stage switching are not verified.",
+    planToggleWarning: "Starting or stopping the plan may immediately change connected lights and climate devices. The controller must confirm the new state.", planToggleConfirm: "Change the real controller's planting plan state?", planControlMissing: "Plan control is not mapped in this dashboard.",
+    lightPort: "Light", timeWindow: "Time window", ppfdWindow: "Configured PPFD window", duration: "Light duration", targetBrightness: "Brightness", configuredTargets: "Configured environment", day: "Day", night: "Night", deadband: "Deadband", dayPeriod: "Day period", modeCode: "Mode code", noLightWindow: "No complete enabled time window", hours: "h light", referenceCycle: "Reference light cycle", configuredCycle: "Configured light cycle", lightCycleCaution: "Phase settings are shown as configured. The active light mode, weekday mask, or a stopped plan can change the effective cycle.", vpdNote: "VPD combines temperature and humidity. It is a reading, not a separate controller target.",
   },
   de: {
     greenhouse: "Gewächshaus", overview: "Übersicht", plantPlan: "Pflanzplan", system: "System", live: "Echte Controllerwerte · Oberflächenentwurf",
@@ -39,25 +41,50 @@ export const STRINGS = {
     windowNote: "Lokale Controller-Uhrzeit. Ende vor Start gilt über Mitternacht. Speichern aktiviert den Zeitfenstermodus am echten Controller.",
     outlet: "Steckdose", confirmOutlet: "Diese echte Steckdose umschalten?", loading: "Bedienelemente werden geladen…",
     controlsFailed: "Bedienelemente konnten nicht geladen werden. Lade die Seite neu.",
-    controllerPlan: "Controller-Pflanzplan", active: "Aktiviert", inactive: "Deaktiviert", noPlan: "Der Controller meldet keinen Pflanzplan.",
+    controllerPlan: "Controller-Pflanzplan", active: "Aktiviert", inactive: "Gestoppt", noPlan: "Der Controller meldet keinen Pflanzplan.",
     currentStage: "Aktuelle Phase nach Controller-Datum", noCurrentStage: "Keine Phase umfasst den heutigen Tag; prüfe die Daten in der Spider-Farmer-App.", inactiveStage: "Plan deaktiviert",
     stageDates: "Controller-Phasen", referenceProfile: "Vergleichsprofil", auto: "Cannabis · Autoflower (Beispiel)", photo: "Cannabis · photoperiodisch (nur Lichtzyklus)",
     comparisonStage: "Vergleichsphase", chooseStage: "Phase wählen", seedling: "Keimling", vegetative: "Wachstum", earlyFlower: "Frühe Blüte", lateFlower: "Späte Blüte",
     referenceNote: "Dies sind Beispielbereiche, keine Controller-Einstellungen. Wähle die tatsächliche Pflanzenphase; es wird nichts ans Gerät gesendet.",
     photoNote: "Photoperiodische Pflanzen werden für die Blüte üblicherweise von 18/6 auf 12/12 umgestellt. Umgebungsbereiche sind für dieses Profil noch nicht hinterlegt.",
     autoNote: "Autoflower blüht altersabhängig. 18/6 ist ein gängiger Lichtzyklus auch während der Blüte; eine automatische 12/12-Umschaltung ist nicht nötig.",
-    comparisonMissing: "Wähle eine Vergleichsphase, um Messwerte mit Beispielbereichen zu vergleichen.", target: "Referenzbereich", low: "Unter Bereich", high: "Über Bereich", inRange: "Im Bereich", noReading: "Kein aktueller Messwert", lightOff: "Licht aus · kein PPFD-Vergleich", current: "Aktuell", controllerMode: "Licht-Betriebsmodus", unknownStage: "Controller-Phase unklar", planReadOnly: "Controller-Plan wird nur gelesen. Name der App-Vorlage und wirksame Phasenumschaltung sind noch nicht verifiziert.",
+    comparisonMissing: "Wähle eine Vergleichsphase, um Messwerte mit Beispielbereichen zu vergleichen.", target: "Referenzbereich", low: "Unter Bereich", high: "Über Bereich", inRange: "Im Bereich", noReading: "Kein aktueller Messwert", lightOff: "Licht aus · kein PPFD-Vergleich", current: "Aktuell", controllerMode: "Licht-Betriebsmodus", unknownStage: "Controller-Phase unklar", planReadOnly: "Name der App-Vorlage und wirksame Phasenumschaltung sind noch nicht verifiziert.",
+    planToggleWarning: "Das Starten oder Stoppen kann angeschlossene Lampen und Klimageräte sofort verändern. Der Controller muss den neuen Zustand bestätigen.", planToggleConfirm: "Den echten Pflanzplan am Controller umschalten?", planControlMissing: "Die Plansteuerung ist in diesem Dashboard noch nicht zugeordnet.",
+    lightPort: "Lampe", timeWindow: "Zeitfenster", ppfdWindow: "Konfiguriertes PPFD-Zeitfenster", duration: "Lichtdauer", targetBrightness: "Helligkeit", configuredTargets: "Eingestellte Umgebung", day: "Tag", night: "Nacht", deadband: "Totband", dayPeriod: "Tageszeit", modeCode: "Moduscode", noLightWindow: "Kein vollständiges aktives Zeitfenster", hours: "h Licht", referenceCycle: "Referenz-Lichtzyklus", configuredCycle: "Eingestellter Lichtzyklus", lightCycleCaution: "Angezeigt werden die Phaseneinstellungen. Aktiver Lichtmodus, Wochentage oder ein gestoppter Plan können den wirksamen Zyklus verändern.", vpdNote: "VPD ergibt sich aus Temperatur und Luftfeuchte. Es ist ein Messwert, kein eigenes Controller-Ziel.",
   },
 };
 
 // Examples from MSNL's 2026 autoflower temperature/RH and PPFD guides.
 // The ranges are reference data, not verified controller setpoints.
 export const AUTO_TARGETS = {
-  seedling: { temperature: [22, 25], humidity: [60, 70], ppfd: [100, 300] },
-  vegetative: { temperature: [22, 26], humidity: [50, 60], ppfd: [400, 600] },
-  earlyFlower: { temperature: [22, 25], humidity: [45, 55], ppfd: [700, 900] },
-  lateFlower: { temperature: [20, 24], humidity: [40, 50], ppfd: [700, 900] },
+  seedling: { temperature: [22, 25], humidity: [60, 70], vpd: [0.4, 0.8], ppfd: [100, 300] },
+  vegetative: { temperature: [22, 26], humidity: [50, 60], vpd: [0.8, 1.2], ppfd: [400, 600] },
+  earlyFlower: { temperature: [22, 25], humidity: [45, 55], vpd: [1.0, 1.5], ppfd: [700, 900] },
+  lateFlower: { temperature: [20, 24], humidity: [40, 50], vpd: [1.0, 1.5], ppfd: [700, 900] },
 };
+
+export function referenceLightHours(profile, stage) {
+  if (!stage) return null;
+  return profile === "photo" && ["earlyFlower", "lateFlower"].includes(stage) ? 12 : 18;
+}
+
+export function clockTime(seconds) {
+  if (!Number.isInteger(seconds) || seconds < 0 || seconds >= 86400) return null;
+  return `${String(Math.floor(seconds / 3600)).padStart(2, "0")}:${String(Math.floor(seconds % 3600 / 60)).padStart(2, "0")}`;
+}
+
+export function periodHours(period) {
+  if (!period?.enabled || clockTime(period.start_seconds) === null || clockTime(period.end_seconds) === null || period.start_seconds === period.end_seconds) return null;
+  return ((period.end_seconds - period.start_seconds + 86400) % 86400) / 3600;
+}
+
+export function configuredStageLightHours(stage) {
+  const light = stage?.light1;
+  if (light?.mode_type !== 1) return null;
+  const periods = (light.time_periods || []).filter(period => period.enabled);
+  if (periods.length !== 1 || periods[0].weekmask !== 127) return null;
+  return periodHours(periods[0]);
+}
 
 export function compareReading(reading, range) {
   if (!range || reading == null || ["", "unknown", "unavailable"].includes(String(reading))) return "noReading";

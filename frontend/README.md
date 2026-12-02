@@ -10,7 +10,7 @@ Outlet aliases are user text and are preserved verbatim.
 
 Copy `dashboard-model.mjs` and `spider-farmer-dashboard.mjs` into the lab's
 `/config/www/spider-farmer-ui/`. Register
-`/local/spider-farmer-ui/spider-farmer-dashboard.mjs?v=6` as a JavaScript module
+`/local/spider-farmer-ui/spider-farmer-dashboard.mjs?v=7` as a JavaScript module
 resource in the dashboard settings. Change the version query when replacing
 cached files, then reload the browser. No HA Python restart is required.
 
@@ -39,6 +39,7 @@ entities:
   blower: fan.YOUR_EXHAUST
   fan: fan.YOUR_CIRCULATION
   online: binary_sensor.YOUR_CONTROLLER_ONLINE
+  plan_enabled: switch.YOUR_PLANT_PLAN
   outlet_o1: switch.YOUR_OUTLET_1
   outlet_name_o1: text.YOUR_OUTLET_NAME_1
   # Repeat outlet_o2 / outlet_name_o2 through o5 if present.
@@ -46,8 +47,9 @@ entities:
 
 The lab's cloud integration controls the real controller. Opening the daily-window
 dialog is local; **Save and activate** calls the existing real schedule action.
-No controller action was issued while
-checking this prototype. Real schedule-write acceptance is still pending.
+The Plant plan switch is a real controller command with confirmation and
+readback. Its generic write shape is inferred and physical acceptance remains
+pending. No controller write was issued while checking this prototype.
 
 The light's `daily_light_window` attribute supplies start/end seconds and target
 brightness. The native device page's four advanced light entities start disabled
@@ -59,10 +61,11 @@ automations that target those individual entities require them to stay enabled.
 
 Sensor cards show the current HA value and open HA's normal more-info/history
 dialog. Their icons use HA's native state-icon component, including entity icon
-overrides and the sensor's device class. The **Plant plan** tab shows read-only
-controller phase metadata and an optional browser-local comparison with an
-example Autoflower profile. It does not choose an app template, persist a plant
-profile or send plan/target commands. See [the design and cited ranges](../docs/plant-plan.md).
+overrides and the sensor's device class. The **Plant plan** tab shows controller
+phase dates, configured light windows and environmental targets, plus an
+optional browser-local comparison with an example Autoflower profile. It shows
+VPD if mapped. The profile does not choose an app template, persist a plant,
+or send target commands. See [the design and cited ranges](../docs/plant-plan.md).
 
 ## Verification
 

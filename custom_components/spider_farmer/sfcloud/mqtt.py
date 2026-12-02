@@ -249,7 +249,12 @@ class SpiderFarmerMqtt:
                 waiters.remove(fut)
 
     async def set_config(
-        self, serial: str, key_path: list[str], patch: dict[str, Any]
+        self,
+        serial: str,
+        key_path: list[str],
+        patch: dict[str, Any],
+        *,
+        optimistic: bool = True,
     ) -> dict[str, Any]:
         """Merge `patch` into the full sub-config at `key_path` and send it (like the app)."""
         state = self.states[serial]
@@ -258,7 +263,8 @@ class SpiderFarmerMqtt:
         current = config_at(state.config, key_path)
         command = build_set_config(serial, self.user_id, key_path, current, patch)
         await self._publish(serial, command)
-        self._store_config(state, key_path, command["params"][key_path[-1]])
+        if optimistic:
+            self._store_config(state, key_path, command["params"][key_path[-1]])
         return command
 
     async def set_component(self, serial: str, comp: str, patch: dict[str, Any]) -> dict[str, Any]:

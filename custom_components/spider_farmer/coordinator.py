@@ -227,6 +227,48 @@ class SpiderFarmerCoordinator(DataUpdateCoordinator[dict[str, DeviceState]]):
 
         await self.async_set_config(serial, ["device", "light"], build)
 
+    async def async_set_plant_plan_enabled(self, serial: str, enabled: bool) -> None:
+        """Set only the plan's enabled flag, preserving stages from a fresh read.
+
+        The generic `setConfigField` plan write is inferred from other config
+        blocks; physical PS5 acceptance still needs an app trace and a live test.
+        """
+        if self.devices[serial].product_type != "SF-GGS-PS5":
+            raise HomeAssistantError("Plant-plan control is only available for the PS5")
+        desired = int(enabled)
+        async with self._command_locks[serial]:
+            try:
+                reply = await self.mqtt.query(
+                    serial, GET_CONFIG_FILE, timeout=COMMAND_TIMEOUT_SECONDS
+                )
+                data = reply.get("data")
+                if reply.get("code") != 200 or not isinstance(data, dict):
+                    raise CannotConnect("Configuration read was not confirmed")
+                plan = config_at(data, ["plan"])
+                stages = plan.get("stage")
+                if plan.get("enabled") not in (0, 1) or not isinstance(stages, list) or not stages:
+                    raise CannotConnect("No valid planting plan is configured")
+                if plan["enabled"] == desired:
+                    return
+                await self.mqtt.set_config(serial, ["plan"], {"enabled": desired}, optimistic=False)
+                # The setConfigField acknowledgement carries no complete state.
+                # Require the controller's subsequent read to confirm the flag.
+                for _ in range(3):
+                    reply = await self.mqtt.query(
+                        serial, GET_CONFIG_FILE, timeout=COMMAND_TIMEOUT_SECONDS
+                    )
+                    data = reply.get("data")
+                    if reply.get("code") == 200 and isinstance(data, dict):
+                        if config_at(data, ["plan"]).get("enabled") == desired:
+                            self.async_update_listeners()
+                            return
+                    await asyncio.sleep(0.3)
+                raise CannotConnect("Plant-plan change was not confirmed by the controller")
+            except (CannotConnect, TimeoutError) as err:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="command_failed"
+                ) from err
+
     def is_online(self, serial: str) -> bool:
         last = self._last_seen.get(serial)
         return (

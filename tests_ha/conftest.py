@@ -115,6 +115,11 @@ class FakeBroker:
         elif method == "getGGSDev":
             self.reply(method, {"list": []})
         elif method == "setConfigField":
+            path = msg["params"]["keyPath"]
+            node = self.config["configFile"]
+            for key in path[:-1]:
+                node = node[key]
+            node[path[-1]] = copy.deepcopy(msg["params"][path[-1]])
             self.reply(method)
 
     @property
