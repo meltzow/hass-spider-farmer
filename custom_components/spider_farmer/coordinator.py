@@ -228,11 +228,7 @@ class SpiderFarmerCoordinator(DataUpdateCoordinator[dict[str, DeviceState]]):
         await self.async_set_config(serial, ["device", "light"], build)
 
     async def async_set_plant_plan_enabled(self, serial: str, enabled: bool) -> None:
-        """Set only the plan's enabled flag, preserving stages from a fresh read.
-
-        The generic `setConfigField` plan write is inferred from other config
-        blocks; physical PS5 acceptance still needs an app trace and a live test.
-        """
+        """Set only the plan's enabled flag and confirm it from the controller."""
         if self.devices[serial].product_type != "SF-GGS-PS5":
             raise HomeAssistantError("Plant-plan control is only available for the PS5")
         desired = int(enabled)
@@ -250,7 +246,7 @@ class SpiderFarmerCoordinator(DataUpdateCoordinator[dict[str, DeviceState]]):
                     raise CannotConnect("No valid planting plan is configured")
                 if plan["enabled"] == desired:
                     return
-                await self.mqtt.set_config(serial, ["plan"], {"enabled": desired}, optimistic=False)
+                await self.mqtt.set_config_value(serial, ["plan", "enabled"], desired)
                 # The setConfigField acknowledgement carries no complete state.
                 # Require the controller's subsequent read to confirm the flag.
                 for _ in range(3):

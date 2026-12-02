@@ -91,6 +91,19 @@ def build_set_config(
     }
 
 
+def build_set_config_value(
+    serial: str, user_id: str, key_path: list[str], value: Any
+) -> dict[str, Any]:
+    """Write one scalar config field without resending its parent block."""
+    return {
+        "method": SET_CONFIG_FIELD,
+        "pid": serial,
+        "uid": user_id,
+        "msgId": _msg_id(),
+        "params": {"keyPath": list(key_path), key_path[-1]: value},
+    }
+
+
 def is_auth_failure(err: aiomqtt.MqttError) -> bool:
     """True if the broker rejected our username/password."""
     if not isinstance(err, aiomqtt.MqttCodeError):
@@ -265,6 +278,14 @@ class SpiderFarmerMqtt:
         await self._publish(serial, command)
         if optimistic:
             self._store_config(state, key_path, command["params"][key_path[-1]])
+        return command
+
+    async def set_config_value(
+        self, serial: str, key_path: list[str], value: Any
+    ) -> dict[str, Any]:
+        """Send a scalar config write; state remains controller-confirmed."""
+        command = build_set_config_value(serial, self.user_id, key_path, value)
+        await self._publish(serial, command)
         return command
 
     async def set_component(self, serial: str, comp: str, patch: dict[str, Any]) -> dict[str, Any]:

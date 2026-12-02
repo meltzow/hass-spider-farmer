@@ -7,7 +7,7 @@ import json
 from typing import Any
 
 from sfcloud import Device, SpiderFarmerMqtt
-from sfcloud.mqtt import build_set_config, config_at
+from sfcloud.mqtt import build_set_config, build_set_config_value, config_at
 
 DEVICE = Device.from_api({"deviceSerialnum": "S1", "productType": "SF-GGS-PS5"})
 BLOWER = {"modeType": 0, "minSpeed": 0, "maxSpeed": 36, "mOnOff": 0, "mLevel": 35}
@@ -45,6 +45,12 @@ def test_build_set_config_sends_full_object() -> None:
     assert cmd["method"] == "setConfigField"
     assert cmd["params"]["keyPath"] == ["device", "blower"]
     assert cmd["params"]["blower"] == {**BLOWER, "mOnOff": 1}
+
+
+def test_build_set_config_value_does_not_resend_plan_stages() -> None:
+    cmd = build_set_config_value("S1", "42", ["plan", "enabled"], 1)
+    assert cmd["params"] == {"keyPath": ["plan", "enabled"], "enabled": 1}
+    assert "plan" not in cmd["params"]
 
 
 def test_handle_updates_state_and_calls_back() -> None:
@@ -134,6 +140,18 @@ async def test_set_config_outlet_uses_last_key() -> None:
     await mqtt.set_config("S1", ["outlet", "O3"], {"mOnOff": 1})
     _, payload = client.published[0]
     assert payload["params"] == {"keyPath": ["outlet", "O3"], "O3": {**O3, "mOnOff": 1}}
+
+
+async def test_set_config_value_publishes_only_scalar_and_waits_for_report() -> None:
+    mqtt, client, _ = make()
+    mqtt.states["S1"].config = {"configFile": {"plan": {"enabled": 0, "stage": [{"stageId": 1}]}}}
+    await mqtt.set_config_value("S1", ["plan", "enabled"], 1)
+    _, payload = client.published[0]
+    assert payload["params"] == {"keyPath": ["plan", "enabled"], "enabled": 1}
+    assert config_at(mqtt.states["S1"].config, ["plan"]) == {
+        "enabled": 0,
+        "stage": [{"stageId": 1}],
+    }
 
 
 def test_is_auth_failure() -> None:
