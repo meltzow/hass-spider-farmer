@@ -10,6 +10,11 @@ current is inferred only when today's HA-timezone date falls inside an enabled
 controller phase. The app template's name is not in this MQTT block; the tab
 therefore does not invent a selected "Cannabis" plan name. A plan with past
 dates can still report `enabled: 1`; this is shown as no current phase.
+The separate `device.light.timePeriod` and the saved
+`plan.stage[*].light1.timePeriod` are shown with distinct labels. Their
+`startTime` and `endTime` values are seconds since midnight and are formatted
+directly without a timezone shift. The HA timezone is used only to choose
+which plan date counts as today.
 
 The PS5 device also exposes a Plant plan switch. It re-reads the entire current
 plan, changes only `enabled`, and requires a subsequent controller readback.

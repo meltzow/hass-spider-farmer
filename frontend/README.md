@@ -10,7 +10,7 @@ Outlet aliases are user text and are preserved verbatim.
 
 Copy `dashboard-model.mjs` and `spider-farmer-dashboard.mjs` into the lab's
 `/config/www/spider-farmer-ui/`. Register
-`/local/spider-farmer-ui/spider-farmer-dashboard.mjs?v=7` as a JavaScript module
+`/local/spider-farmer-ui/spider-farmer-dashboard.mjs?v=8` as a JavaScript module
 resource in the dashboard settings. Change the version query when replacing
 cached files, then reload the browser. No HA Python restart is required.
 

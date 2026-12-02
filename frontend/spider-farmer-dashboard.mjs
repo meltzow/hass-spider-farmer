@@ -1,4 +1,4 @@
-import { AUTO_TARGETS, clockTime, compareReading, configuredStageLightHours, currentControllerStage, language, periodHours, referenceLightHours, text, validWindow } from "./dashboard-model.mjs?v=7";
+import { AUTO_TARGETS, clockTime, compareReading, configuredStageLightHours, currentControllerStage, language, periodHours, referenceLightHours, text, validWindow } from "./dashboard-model.mjs?v=8";
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 const METRICS = ["temperature", "humidity", "vpd", "soil_temperature", "soil_moisture", "soil_ec", "ppfd", "co2"];
@@ -64,7 +64,7 @@ class SpiderFarmerDashboard extends HTMLElement {
       .stack{display:grid;gap:12px}.fans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.native{display:contents}
       .hidden{display:none!important}
       .plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.plan-grid h3{margin:0 0 10px}.plan-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
-      .plan-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:16px}.plan-stage summary{cursor:pointer;list-style:none}.plan-stage summary::-webkit-details-marker{display:none}.plan-stage summary::after{content:"⌄";float:right;color:var(--secondary-text-color)}.plan-stage[open] summary::after{content:"⌃"}.plan-stage h3{margin:0 0 5px}.plan-stage .details{margin-top:14px;border-top:1px solid var(--divider-color);padding-top:12px}.plan-stage .details p{margin:5px 0}.plan-stage .block{margin-top:12px;padding-top:10px;border-top:1px solid var(--divider-color)}
+      .plan-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:16px}.plan-stage summary{cursor:pointer;list-style:none}.plan-stage summary .sub{display:block}.plan-stage summary::-webkit-details-marker{display:none}.plan-stage summary::after{content:"⌄";float:right;color:var(--secondary-text-color)}.plan-stage[open] summary::after{content:"⌃"}.plan-stage h3{margin:0 0 5px}.plan-stage .details{margin-top:14px;border-top:1px solid var(--divider-color);padding-top:12px}.plan-stage .details p{margin:5px 0}.plan-stage .block{margin-top:12px;padding-top:10px;border-top:1px solid var(--divider-color)}
       .comparison{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}.comparison .reading{font-size:21px}.status{font-weight:600}.status.low,.status.high{color:var(--error-color,#d9534f)}.status.inRange{color:var(--success-color,#4caf50)}.status.noReading,.status.lightOff{color:var(--secondary-text-color)}
       dialog{color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:16px;max-width:min(520px,calc(100vw - 32px));width:100%;padding:24px}
       dialog::backdrop{background:rgba(0,0,0,.5)}dialog header{margin-bottom:12px}dialog h2{margin:0}form{display:grid;gap:16px}label{display:grid;gap:7px}output{line-height:1.5}dialog .actions{justify-content:flex-end}
@@ -187,10 +187,14 @@ class SpiderFarmerDashboard extends HTMLElement {
     const part = type => todayParts.find(item => item.type === type)?.value;
     const today = `${part("year")}-${part("month")}-${part("day")}`;
     const active = currentControllerStage(plan, today);
+    const separate = this._windowValues();
+    const separateText = validWindow(separate.start, separate.end, separate.brightness)
+      ? `${separate.start.slice(0, 5)}–${separate.end.slice(0, 5)}` : this._t("noWindow");
     root.querySelector("#controller-plan").innerHTML = !plan ? `<p>${esc(this._t("noPlan"))}</p>` :
       `<p class="status ${plan.enabled ? "inRange" : "noReading"}">${esc(plan.enabled ? this._t("active") : this._t("inactive"))}</p>
        <p>${esc(this._t("currentStage"))}: <strong>${esc(plan.enabled ? active?.label || this._t("noCurrentStage") : this._t("inactiveStage"))}</strong></p>
        <p>${esc(this._t("controllerMode"))}: ${esc(this._formatted("light_mode"))}</p>
+       <p>${esc(this._t("separateWindow"))}: <strong>${esc(separateText)}</strong></p>
        ${configuredStageLightHours(active) === null ? "" : `<p>${esc(this._t("configuredCycle"))}: ${configuredStageLightHours(active)}/${24 - configuredStageLightHours(active)}</p>`}`;
     const stageList = root.querySelector("#plan-stages");
     const stageKey = JSON.stringify([plan?.stages, active?.label, this._locale]);
@@ -227,7 +231,9 @@ class SpiderFarmerDashboard extends HTMLElement {
     }).join("");
     const dates = `${stage.start_date || "?"} – ${stage.end_date || "?"}`;
     const cycle = configuredStageLightHours(stage);
-    return `<details class="box plan-stage" data-stage="${index}" ${open ? "open" : ""}><summary><h3>${esc(stage.label || this._t("unknownStage"))}</h3><span class="sub">${esc(dates)}${cycle === null ? "" : ` · ${cycle}/${24 - cycle}`}</span></summary><div class="details">${light(stage.light1, 1)}${light(stage.light2, 2)}${env ? `<div class="block"><strong>${esc(this._t("configuredTargets"))}</strong>${env}</div>` : ""}</div></details>`;
+    const period = stage.light1?.time_periods?.find(item => item.enabled);
+    const planWindow = cycle === null ? "" : `${this._t("planWindow")}: ${clockTime(period.start_seconds)}–${clockTime(period.end_seconds)} · ${cycle}/${24 - cycle}`;
+    return `<details class="box plan-stage" data-stage="${index}" ${open ? "open" : ""}><summary><h3>${esc(stage.label || this._t("unknownStage"))}</h3><span class="sub">${esc(dates)}</span>${planWindow ? `<span class="sub">${esc(planWindow)}</span>` : ""}</summary><div class="details">${light(stage.light1, 1)}${light(stage.light2, 2)}${env ? `<div class="block"><strong>${esc(this._t("configuredTargets"))}</strong>${env}</div>` : ""}</div></details>`;
   }
   _windowValues() {
     const window = this._state("light")?.attributes.daily_light_window;
